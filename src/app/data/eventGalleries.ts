@@ -587,5 +587,24 @@ export const EVENT_GALLERIES: Record<string, EventGallery> = {
       }
     ],
     "driveOrdered": true
+  },
+  "seminario-noviembre-2026": {
+    "fingerprint": "6777c0a5143767c35a449e7324ac700fe02e1f1b151b45b48384afec6bccff6a",
+    "images": [
+      {
+        "order": 1,
+        "kind": "flyer",
+        "originalName": "ze63f81a6-60c0-47cb-ba5b-3f6a4bb7dcbd.jpg",
+        "alt": "Federaciones de Asociaciones de Kendo - Seminario Noviembre 2026 2026-11-28",
+        "width": 1199,
+        "height": 1312,
+        "src": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-afiche-6777c0a51437-1199.webp",
+        "srcSet": {
+          "webp": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-afiche-6777c0a51437-480.webp 480w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-afiche-6777c0a51437-960.webp 960w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-afiche-6777c0a51437-1199.webp 1199w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      }
+    ],
+    "driveOrdered": true
   }
 };

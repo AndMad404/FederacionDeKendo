@@ -58,25 +58,6 @@
         }
       }
     },
-    "seminario-noviembre-2026": {
-      "fingerprint": "a70c85687a461c829db63f4b6fdffb0437fe5d874f7d883f2dffc44ec6c7bcac",
-      "calendar": {
-        "src": "/images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-calendar-1448.webp",
-        "width": 1448,
-        "height": 1086,
-        "srcSet": {
-          "webp": "/images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-calendar-640.webp 640w, /images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-calendar-960.webp 960w, /images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-calendar-1448.webp 1448w"
-        }
-      },
-      "archive": {
-        "src": "/images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-archive-900.webp",
-        "width": 900,
-        "height": 1200,
-        "srcSet": {
-          "webp": "/images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-archive-450.webp 450w, /images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-archive-675.webp 675w, /images/event-covers/shared/kendo-costa-rica-a70c85687a461c82-archive-900.webp 900w"
-        }
-      }
-    },
     "4to-torneo": {
       "fingerprint": "a70c85687a461c829db63f4b6fdffb0437fe5d874f7d883f2dffc44ec6c7bcac",
       "calendar": {
