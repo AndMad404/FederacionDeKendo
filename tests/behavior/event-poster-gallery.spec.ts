@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { preparePage } from "../helpers/prepare-page";
+import { expectInteractiveReady } from "../helpers/interactive-ready";
 import { EVENT_GALLERIES } from "../../src/app/data/eventGalleries";
 import coverManifest from "../../src/app/data/eventCovers.json" with { type: "json" };
 
@@ -33,6 +34,20 @@ for (const viewport of [
         exact: true,
       }),
     });
+    await expectInteractiveReady(page, "past-events");
+    const nextPage = page.getByRole("button", {
+      name: "Siguiente",
+      exact: true,
+    });
+    const headings = page.locator("main li h2");
+    while ((await posterCard.count()) === 0 && (await nextPage.isEnabled())) {
+      const previousTitles = await headings.allTextContents();
+      await nextPage.click();
+      await expect
+        .poll(() => headings.allTextContents())
+        .not.toEqual(previousTitles);
+    }
+    await expect(posterCard).toBeVisible();
     await expect(posterCard.locator("img")).toHaveCSS("object-fit", "contain");
     const expectedImage = assignedImage ?? covers[eventId]?.archive;
     expect(
