@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import {
   CALENDAR_EVENTS,
   getEventRedirects,
@@ -165,7 +166,20 @@ async function writeNotFoundHtml() {
   console.log(`generated ${path.relative(ROOT, outputPath)}`);
 }
 
-const routes = getRouteManifest();
+const routes = getRouteManifest({ includeEventPhotos: true });
+const socialImages = new Map(
+  routes.flatMap(({ socialImage }) =>
+    socialImage ? [[socialImage.url, socialImage.source]] : [],
+  ),
+);
+for (const [url, source] of socialImages) {
+  const destination = path.join(DIST_DIR, url.slice(1));
+  await mkdir(path.dirname(destination), { recursive: true });
+  await sharp(path.join(DIST_DIR, source.slice(1)))
+    .flatten({ background: "#fff" })
+    .jpeg({ quality: 85, mozjpeg: true })
+    .toFile(destination);
+}
 
 for (const route of routes) {
   await writeRouteHtml(route);

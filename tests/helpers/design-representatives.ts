@@ -1,3 +1,4 @@
+import { getRouteManifest } from "../../dist-ssr/entry-server.js";
 import { CALENDAR_EVENTS } from "../../src/app/data/calendarEvents";
 import { EVENT_GALLERIES } from "../../src/app/data/eventGalleries";
 import { isExternalEvent } from "../../src/app/utils/calendarEvents";
@@ -15,8 +16,15 @@ export function designRepresentatives(): ApprovedPage[] {
   const events = new Map(
     CALENDAR_EVENTS.map((event) => [getGeneratedEventPath(event.id), event]),
   );
+  const primaryPaths = new Set(getRouteManifest().map(({ path }) => path));
+  const photoPaths = new Set(
+    getRouteManifest({ includeEventPhotos: true })
+      .map(({ path }) => path)
+      .filter((path) => !primaryPaths.has(path)),
+  );
   const variants = new Map<string, { page: ApprovedPage; length: number }>();
   for (const page of pages.filter((page) => page.design === "event")) {
+    if (photoPaths.has(page.path)) continue;
     const event = events.get(page.path);
     if (!event)
       throw new Error(`No event data for generated route: ${page.path}`);

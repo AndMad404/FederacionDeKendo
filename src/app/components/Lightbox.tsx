@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import type { GalleryImage } from "../types";
 import { useModalBehavior } from "../hooks/useModalBehavior";
@@ -18,6 +24,7 @@ interface LightboxProps {
   total?: number;
   showDetails?: boolean;
   containImage?: boolean;
+  shareAction?: ReactNode;
   triggerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   onPrev: () => void;
@@ -30,6 +37,7 @@ export function Lightbox({
   total = 0,
   showDetails = false,
   containImage = false,
+  shareAction,
   triggerRef,
   onClose,
   onPrev,
@@ -149,6 +157,9 @@ export function Lightbox({
           swipeHandlers.onPointerCancel(event);
         }}
       >
+        {shareAction ? (
+          <div className="absolute right-16 top-3 z-20">{shareAction}</div>
+        ) : null}
         <ModalCloseButton
           ref={closeBtnRef}
           label={copy.gallery.close}

@@ -164,7 +164,7 @@ function AppShell({
               />
             )),
           )}
-          {getRouteManifest().map((route) => {
+          {getRouteManifest({ includeEventPhotos: true }).map((route) => {
             const Component = routeComponents.routes[route.component];
             return (
               <Route

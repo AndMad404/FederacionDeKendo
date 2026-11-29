@@ -1,3 +1,4 @@
+import { EVENT_GALLERIES } from "../data/eventGalleries";
 import { CALENDAR_EVENTS } from "../data/calendarEvents";
 import type { CalendarEvent } from "../types";
 import type { Language } from "../config/i18n";
@@ -8,6 +9,43 @@ export const EVENT_PATHS = {
   es: { current: "/eventos/", archived: "/eventos/pasados/" },
   en: { current: "/en/events/", archived: "/en/events/past/" },
 } as const;
+
+const EVENT_PHOTO_PREFIX = {
+  es: "/eventos/fotos/",
+  en: "/en/events/photos/",
+} as const;
+
+export function getEventPhotoPath(
+  eventId: string,
+  shareId: string,
+  language: Language,
+) {
+  return EVENT_PHOTO_PREFIX[language] + eventId + "/" + shareId + "/";
+}
+
+export function getEventPhotoImageUrl(eventId: string, shareId: string) {
+  return "/images/social/events/" + eventId + "/" + shareId + ".jpg";
+}
+
+export function getEventPhotoFromPath(pathname: string) {
+  const language: Language = pathname.startsWith(EVENT_PHOTO_PREFIX.en)
+    ? "en"
+    : "es";
+  const prefix = EVENT_PHOTO_PREFIX[language];
+  if (!pathname.startsWith(prefix)) return undefined;
+  const [slug, shareId, ...rest] = pathname
+    .slice(prefix.length)
+    .replace(/\/$/, "")
+    .split("/");
+  if (!slug || !shareId || rest.length) return undefined;
+  const event = findEventBySlug(slug);
+  if (!event || (language === "en" && !hasDistinctEventTranslation(event)))
+    return undefined;
+  const image = EVENT_GALLERIES[event.id]?.images.find(
+    (candidate) => candidate.shareId === shareId,
+  );
+  return image ? { event, image, shareId, language } : undefined;
+}
 
 export function isArchivedEventPath(pathname: string) {
   return (
@@ -84,6 +122,8 @@ function findEventBySlug(slug: string) {
 }
 
 export function findEventByPathname(pathname: string) {
+  const photo = getEventPhotoFromPath(pathname);
+  if (photo) return photo.event;
   const archivedSlug =
     getEventSlugFromPath(pathname, EVENT_PATHS.es.archived) ??
     getEventSlugFromPath(pathname, EVENT_PATHS.en.archived);

@@ -135,8 +135,11 @@ test("shares the canonical page and displays the complete description", async ({
     });
   });
   await page.setViewportSize({ width: 1366, height: 768 });
-  const { path } = await discoverUpcomingEvent(page);
-  await page.goto(path);
+  const { eventLink, path, title } = await discoverUpcomingEvent(page);
+  await eventLink.click();
+  await expect(
+    page.getByRole("heading", { name: title, level: 1 }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Compartir evento" }).click();
   await expect(
@@ -262,6 +265,109 @@ test("historical gallery opens the shared lightbox from the selected image", asy
     }),
   ).toBeVisible();
 });
+test("shares the same photo from both views and opens its deep link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      value: async ({ files }: ShareData) => {
+        document.body.dataset.sharedFile = files?.[0]?.name;
+      },
+    });
+  });
+  await preparePage(page, HISTORICAL_EVENT_PATH, FIXED_HISTORICAL_TIME);
+  const gallery = page.getByRole("region", { name: /Fotografías del evento/ });
+  await gallery.getByRole("button", { name: /Abrir Fotografía 1/ }).click();
+  const lightbox = page.getByRole("dialog", {
+    name: /Fotografía 1 del evento/,
+  });
+  await expect(lightbox).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(lightbox).toHaveCount(0);
+  await page
+    .getByRole("dialog", { name: /Fotografía 2 del evento/ })
+    .getByRole("button", { name: "Compartir foto" })
+    .click();
+
+  const share = page.getByRole("dialog", { name: "Compartir foto" });
+  const facebook = await share
+    .getByRole("link", { name: "Facebook" })
+    .getAttribute("href");
+  const photoUrl = new URL(new URL(facebook!).searchParams.get("u")!);
+  const image = await share
+    .getByRole("link", { name: "Descargar foto" })
+    .getAttribute("href");
+  await share.getByRole("button", { name: "Compartir archivo" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-shared-file",
+    image!.split("/").pop()!,
+  );
+  await page.keyboard.press("Escape");
+  await expect(share).toBeHidden();
+  await expect(
+    page.getByRole("dialog", { name: /Fotografía 2 del evento/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await expect(
+    gallery.getByRole("button", { name: /Abrir Fotografía 2/ }),
+  ).toBeFocused();
+  await gallery.getByRole("button", { name: "Compartir foto" }).click();
+  await expect(share.getByRole("link", { name: "Facebook" })).toHaveAttribute(
+    "href",
+    facebook!,
+  );
+  await expect(share.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://wa.me/?text=" + encodeURIComponent(photoUrl.href),
+  );
+  await expect(
+    share.getByRole("link", { name: "Descargar foto" }),
+  ).toHaveAttribute("href", image!);
+  await page.goto(photoUrl.pathname);
+  await expect(
+    gallery.getByRole("button", { name: /Abrir Fotografía 2/ }),
+  ).toBeVisible();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    new URL(image!, photoUrl).href,
+  );
+});
+
+test("offers the event link from Inicio, Calendario and the archive", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(FIXED_UPCOMING_TIME);
+  for (const path of ["/", "/eventos/", "/eventos/pasados/"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const share = page
+      .getByRole("button", { name: "Compartir evento", exact: true })
+      .first();
+    const card = share.locator("xpath=ancestor::li[1]");
+    const eventPath = await card
+      .getByRole("link", { name: /Detalles del evento|Ver evento/ })
+      .getAttribute("href");
+    await share.focus();
+    const bounds = await share.boundingBox();
+    expect(bounds!.width).toBeGreaterThanOrEqual(44);
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press("Enter");
+    const options = page.getByRole("dialog", { name: "Compartir evento" });
+    const facebook = new URL(
+      (await options
+        .getByRole("link", { name: "Facebook" })
+        .getAttribute("href"))!,
+    );
+    expect(new URL(facebook.searchParams.get("u")!).pathname).toBe(eventPath);
+    await page.keyboard.press("Escape");
+    await expect(share).toBeFocused();
+  }
+});
+
 test("historical tournament selection follows carousel navigation on mobile", async ({
   page,
 }) => {

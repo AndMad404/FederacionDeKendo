@@ -1,3 +1,4 @@
+import { ShareButton } from "../ui/ShareButton";
 import { EventThumbnail } from "../events/EventThumbnail";
 import { getEventThumbnail } from "../../utils/eventThumbnail";
 import { MapPin } from "lucide-react";
@@ -93,7 +94,7 @@ export function CalendarEventCard({
               : "md:max-xl:portrait:aspect-[4/3] md:max-xl:portrait:max-h-none md:max-xl:portrait:shrink-0 md:max-xl:portrait:[&_img]:w-full"
         }`}
       />
-      <div className="mt-auto flex w-full shrink-0 items-stretch justify-between gap-2 pt-2 page-fit:gap-2 page-fit:pt-0">
+      <div className="mt-auto flex w-full shrink-0 flex-wrap items-stretch justify-between gap-2 pt-2 page-fit:gap-2 page-fit:pt-0">
         {locationUrl ? (
           <a
             href={locationUrl}
@@ -124,6 +125,11 @@ export function CalendarEventCard({
         >
           {copy.common.eventDetails}
         </Link>
+        <ShareButton
+          path={getEventPath(event, language)}
+          title={event.title}
+          className="px-2 text-xs sm:text-sm desktop-fine:min-h-8"
+        />
       </div>
     </li>
   );
