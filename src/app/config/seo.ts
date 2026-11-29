@@ -40,6 +40,7 @@ interface PreloadImage {
 
 interface SeoData {
   siteUrl: string;
+  facebookAppId: string;
   siteName: string;
   defaultDescription: string;
   locale: string;
@@ -144,6 +145,13 @@ function assertSeoData(value: unknown): asserts value is SeoData {
     !data.routes
   ) {
     throw new Error("SEO config is missing site identity, author, or routes.");
+  }
+
+  if (
+    typeof data.facebookAppId !== "string" ||
+    !/^[1-9][0-9]*$/.test(data.facebookAppId)
+  ) {
+    throw new Error("SEO config requires a valid Facebook App ID.");
   }
 
   const validComponents = new Set<RouteComponent>([
@@ -950,6 +958,7 @@ export function getRouteHeadDescriptors(meta: RouteMeta): HeadDescriptor[] {
       attributes: { rel: "canonical", href: seo.canonicalUrl },
     },
     ...[
+      ["fb:app_id", DATA.facebookAppId],
       ["og:type", "website"],
       ["og:site_name", seo.siteName],
       ["og:title", seo.title],
