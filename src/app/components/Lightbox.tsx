@@ -158,7 +158,9 @@ export function Lightbox({
         }}
       >
         {shareAction ? (
-          <div className="absolute right-16 top-3 z-20">{shareAction}</div>
+          <div className="absolute right-16 top-3 z-20 flex h-11 items-center">
+            {shareAction}
+          </div>
         ) : null}
         <ModalCloseButton
           ref={closeBtnRef}

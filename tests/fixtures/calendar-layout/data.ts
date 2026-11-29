@@ -86,6 +86,7 @@ export function neutralImages(count: number, dimensions: number[][]) {
     const src = `/fixture-image/${width}x${height}.jpg`;
     return {
       order: index + 1,
+      shareId: `${width}x${height}`,
       alt: `Imagen neutra ${index + 1}`,
       width,
       height,

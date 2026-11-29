@@ -94,7 +94,7 @@ export function CalendarEventCard({
               : "md:max-xl:portrait:aspect-[4/3] md:max-xl:portrait:max-h-none md:max-xl:portrait:shrink-0 md:max-xl:portrait:[&_img]:w-full"
         }`}
       />
-      <div className="mt-auto flex w-full shrink-0 flex-wrap items-stretch justify-between gap-2 pt-2 page-fit:gap-2 page-fit:pt-0">
+      <div className="mt-auto grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-stretch gap-2 pt-2 page-fit:gap-2 page-fit:pt-0">
         {locationUrl ? (
           <a
             href={locationUrl}
@@ -102,7 +102,7 @@ export function CalendarEventCard({
             rel="noopener noreferrer"
             aria-label={`${copy.calendar.viewLocation}: ${event.title} ${copy.calendar.mapsPreposition} Google Maps`}
             aria-describedby={locationDescriptionId}
-            className={`inline-flex min-h-11 items-center justify-center rounded-full px-2 py-2 text-xs font-semibold sm:px-4 sm:text-sm hover:bg-site-action hover:text-site-on-dark hover:[&_svg]:text-site-on-dark ${textButtonInteractionClass} desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1 ${actionControlSurfaceClass} ${focusRingClass}`}
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center justify-self-start rounded-full px-2 py-2 text-xs font-semibold sm:px-4 sm:text-sm hover:bg-site-action hover:text-site-on-dark hover:[&_svg]:text-site-on-dark ${textButtonInteractionClass} desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1 ${actionControlSurfaceClass} ${focusRingClass}`}
           >
             <MapPin
               className="mr-1.5 size-3.5 shrink-0 text-site-accent-soft"
@@ -114,22 +114,18 @@ export function CalendarEventCard({
             </span>
           </a>
         ) : (
-          <span className="inline-flex min-h-11 items-center justify-center rounded-full border border-site-border bg-site-surface px-2 py-2 text-xs font-semibold sm:px-3 sm:text-sm text-site-muted desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1">
+          <span className="inline-flex min-h-11 min-w-0 items-center justify-center justify-self-start rounded-full border border-site-border bg-site-surface px-2 py-2 text-xs font-semibold sm:px-3 sm:text-sm text-site-muted desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1">
             {copy.common.toBeConfirmed}
           </span>
         )}
         <Link
           to={getEventPath(event, language)}
           aria-label={`${copy.common.eventDetails}: ${event.title}`}
-          className={`ml-auto inline-flex min-h-11 origin-center cursor-pointer items-center justify-center rounded-full control-primary border border-site-action bg-site-action px-2 py-2 text-xs font-semibold sm:px-4 sm:text-sm text-site-on-dark desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1 hover:bg-site-surface hover:text-site-action hover:[&_svg]:text-site-action ${textButtonInteractionClass} ${focusRingClass}`}
+          className={`inline-flex min-h-11 origin-center cursor-pointer items-center justify-center rounded-full control-primary border border-site-action bg-site-action px-2 py-2 text-xs font-semibold sm:px-4 sm:text-sm text-site-on-dark desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1 hover:bg-site-surface hover:text-site-action hover:[&_svg]:text-site-action ${textButtonInteractionClass} ${focusRingClass}`}
         >
           {copy.common.eventDetails}
         </Link>
-        <ShareButton
-          path={getEventPath(event, language)}
-          title={event.title}
-          className="px-2 text-xs sm:text-sm desktop-fine:min-h-8"
-        />
+        <ShareButton path={getEventPath(event, language)} title={event.title} />
       </div>
     </li>
   );
