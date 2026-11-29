@@ -2,18 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 import { preparePage } from "../helpers/prepare-page";
 import { expectCssPixels } from "../helpers/geometry-assertions";
 import { SHELL_CONTRACT } from "./design-contract";
-const EVENT_ACTION_SELECTOR =
-  "main a[aria-label*='ubicación'], main a[aria-label*='detalles']";
+const EVENT_ACTION_NAME = /^(Ver ubicación|Detalles del evento):/i;
 
 async function getVisibleEventActionSizes(page: Page) {
-  return page.locator(EVENT_ACTION_SELECTOR).evaluateAll((elements) =>
-    elements
-      .map((element) => {
-        const rect = element.getBoundingClientRect();
-        return { width: rect.width, height: rect.height };
-      })
-      .filter(({ width, height }) => width > 0 && height > 0),
-  );
+  return page
+    .getByRole("main")
+    .getByRole("link", { name: EVENT_ACTION_NAME })
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        })
+        .filter(({ width, height }) => width > 0 && height > 0),
+    );
 }
 
 const SCENARIOS = [
