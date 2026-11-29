@@ -11,6 +11,7 @@ import {
   getExpectedEventZoneName,
   readDist,
 } from "../helpers/generated-output-fixtures.mjs";
+import seoData from "../../src/app/config/seo-data.json";
 import { EVENT_GALLERIES } from "../../src/app/data/eventGalleries.ts";
 import { MOBILE_PAST_EVENTS_PAGE_SIZE } from "../../src/app/config/events.ts";
 import {
@@ -174,6 +175,18 @@ test("generates localized, unique, indexable SEO output for every event route", 
       ["/eventos/pasados/"],
     );
   });
+});
+
+test("includes the configured Facebook App ID exactly once in shared pages", async () => {
+  const routes = getRouteManifest({ includeEventPhotos: true });
+  for (const { path } of routes) {
+    const html = await readDist(path.slice(1) + "index.html");
+    const appIds = Array.from(
+      html.matchAll(/property="fb:app_id" content="([^"]+)"/g),
+      ([, id]) => id,
+    );
+    assert.deepEqual(appIds, [seoData.facebookAppId], path);
+  }
 });
 
 test("uses the WebP social card in generated Open Graph metadata", async () => {
