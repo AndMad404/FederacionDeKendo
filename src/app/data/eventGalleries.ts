@@ -639,10 +639,32 @@ export const EVENT_GALLERIES: Record<string, EventGallery> = {
     "driveOrdered": true
   },
   "seminario-noviembre-2026": {
-    "fingerprint": "6777c0a5143767c35a449e7324ac700fe02e1f1b151b45b48384afec6bccff6a",
+    "fingerprint": "4df6daa7ad622a4a4f524edb173f0a195bcbb9b620cbedd160681cf69a1c687b",
     "images": [
       {
         "order": 1,
+        "alt": "Federaciones de Asociaciones de Kendo - Seminario Noviembre 2026 2026-11-28",
+        "width": 1600,
+        "height": 1200,
+        "src": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-01-4df6daa7ad62-1600.webp",
+        "srcSet": {
+          "webp": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-01-4df6daa7ad62-480.webp 480w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-01-4df6daa7ad62-960.webp 960w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-01-4df6daa7ad62-1600.webp 1600w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      },
+      {
+        "order": 2,
+        "alt": "Federaciones de Asociaciones de Kendo - Seminario Noviembre 2026 2026-11-28",
+        "width": 1200,
+        "height": 1600,
+        "src": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-02-4df6daa7ad62-1200.webp",
+        "srcSet": {
+          "webp": "/images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-02-4df6daa7ad62-480.webp 480w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-02-4df6daa7ad62-960.webp 960w, /images/events/seminario-noviembre-2026/kendo-costa-rica-seminario-noviembre-2026-foto-02-4df6daa7ad62-1200.webp 1200w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      },
+      {
+        "order": 3,
         "kind": "flyer",
         "originalName": "ze63f81a6-60c0-47cb-ba5b-3f6a4bb7dcbd.jpg",
         "alt": "Federaciones de Asociaciones de Kendo - Seminario Noviembre 2026 2026-11-28",
