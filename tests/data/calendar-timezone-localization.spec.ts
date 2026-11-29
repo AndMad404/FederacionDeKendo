@@ -4,8 +4,10 @@ import path from "node:path";
 import { tsImport } from "tsx/esm/api";
 import { CALENDAR_EVENTS } from "../../src/app/data/calendarEvents";
 import type { CalendarEvent } from "../../src/app/types";
-import { addCalendarDays } from "../../src/app/utils/calendarDate.ts";
-import { calculatePublicPastAt } from "../../src/app/utils/eventArchive.ts";
+import {
+  addCalendarDays,
+  createEventDate,
+} from "../../src/app/utils/calendarDate.ts";
 
 // Load the app's publication policy with its JSON translations through tsx.
 const { getLocalizedEvent, hasDistinctEventTranslation } = (await tsImport(
@@ -20,12 +22,6 @@ function requireEvent(
   const event = CALENDAR_EVENTS.find(predicate);
   if (!event) throw new Error(`Missing ${description} test fixture.`);
   return event;
-}
-
-function getLastEventDate(event: CalendarEvent) {
-  return event.endDate && !event.startTime && !event.endTime
-    ? addCalendarDays(event.endDate, -1)
-    : (event.endDate ?? event.date);
 }
 
 function routeOutputExists(routePath: string) {
@@ -49,15 +45,17 @@ function getGeneratedFixture(event: CalendarEvent, language: "es" | "en") {
     );
   }
 
-  const publicPastAt = calculatePublicPastAt(
-    getLastEventDate(event),
+  const endsAt = createEventDate(
+    event.endDate ??
+      (event.endTime ? event.date : addCalendarDays(event.date, 1)),
+    event.endTime,
     event.timeZone,
   );
   const archived = pastExists;
   return {
     event,
     path: archived ? pastPath : currentPath,
-    now: new Date(publicPastAt.getTime() + (archived ? 0 : -1_000)),
+    now: new Date(endsAt.getTime() + (archived ? 0 : -1_000)),
     status:
       language === "en"
         ? archived
@@ -69,9 +67,8 @@ function getGeneratedFixture(event: CalendarEvent, language: "es" | "en") {
   };
 }
 
-const timedEvent = requireEvent(
-  "timed event",
-  (event) => Boolean(event.startTime) && Boolean(event.endTime),
+const timedEvent = requireEvent("timed event", (event) =>
+  Boolean(event.startTime && event.endTime && !event.endDate),
 );
 const allDayEvent = requireEvent(
   "single-day all-day event",

@@ -4,7 +4,6 @@ import {
   calculateArchiveEligibleAt,
   calculateGalleryCheckAt,
   calculateGalleryDeadlineAt,
-  calculatePublicPastAt,
 } from "../../src/app/utils/eventArchive.ts";
 import {
   addCalendarDays,
@@ -83,11 +82,7 @@ test("archive eligibility crosses month, year and daylight-saving boundaries", (
   }
 });
 
-test("separates public expiry, the first gallery check, and the final 48-hour deadline", () => {
-  assert.equal(
-    calculatePublicPastAt("2026-08-22").toISOString(),
-    "2026-08-23T06:00:00.000Z",
-  );
+test("separates the first gallery check from the final 48-hour deadline", () => {
   assert.equal(
     calculateGalleryCheckAt("2026-08-22").toISOString(),
     "2026-08-23T06:00:00.000Z",

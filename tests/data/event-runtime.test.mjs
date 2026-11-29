@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  addCalendarDays,
+  createEventDate,
+} from "../../src/app/utils/calendarDate.ts";
 
 import {
   CALENDAR_EVENTS,
@@ -83,41 +87,65 @@ test("event time distinguishes multiple days, timed days and missing hours", asy
   );
 });
 
-test("upcoming events advance at the exact local event end time", async () => {
-  const { getUpcomingEvents } = await loadSourceModule(
+test("events move directly from upcoming to past at their local end", async () => {
+  const { getUpcomingEvents, isPastEvent } = await loadSourceModule(
     "/src/app/utils/calendarEvents.ts",
   );
-
-  assert.deepEqual(
-    getUpcomingEvents(
-      [tournament, gasshuku],
-      new Date("2026-08-22T16:59:59-06:00"),
-    ).map(({ id }) => id),
-    [tournament.id, gasshuku.id],
+  const { getEventPath, getPastEvents, EVENT_PATHS } = await loadSourceModule(
+    "/src/app/utils/eventRoutes.ts",
   );
-
-  assert.deepEqual(
-    getUpcomingEvents(
-      [tournament, gasshuku],
-      new Date("2026-08-22T17:00:00-06:00"),
-    ).map(({ id }) => id),
-    [gasshuku.id],
+  const timedEvent = CALENDAR_EVENTS.find(
+    (event) => event.startTime && event.endTime && !event.endDate,
   );
-});
+  assert.ok(timedEvent, "The calendar must contain a single-day timed event");
+  const { date, startTime, endTime, timeZone } = timedEvent;
+  const lastDay = addCalendarDays(date, 1);
+  const exclusiveEnd = addCalendarDays(lastDay, 1);
+  const fixture = {
+    id: "event-transition",
+    title: "Event transition",
+    date,
+    timeZone,
+  };
+  const cases = [
+    ["timed", { startTime, endTime }, createEventDate(date, endTime, timeZone)],
+    [
+      "timed over several days",
+      { startTime, endTime, endDate: lastDay },
+      createEventDate(lastDay, endTime, timeZone),
+    ],
+    ["all-day", {}, createEventDate(lastDay, undefined, timeZone)],
+    [
+      "all-day over several days",
+      { endDate: exclusiveEnd },
+      createEventDate(exclusiveEnd, undefined, timeZone),
+    ],
+    [
+      "start time only",
+      { startTime },
+      new Date(
+        createEventDate(date, startTime, timeZone).getTime() + 60 * 60 * 1000,
+      ),
+    ],
+  ];
 
-test("public history keeps its separate next-midnight boundary", async () => {
-  const { isPastEvent } = await loadSourceModule(
-    "/src/app/utils/calendarEvents.ts",
-  );
+  for (const [label, schedule, endsAt] of cases) {
+    const event = { ...fixture, ...schedule };
+    const justBeforeEnd = new Date(endsAt.getTime() - 1);
+    assert.deepEqual(getUpcomingEvents([event], justBeforeEnd), [event], label);
+    assert.equal(isPastEvent(event, justBeforeEnd), false, label);
+    assert.deepEqual(getUpcomingEvents([event], endsAt), [], label);
+    assert.equal(isPastEvent(event, endsAt), true, label);
+  }
 
-  assert.equal(
-    isPastEvent(tournament, new Date("2026-08-22T23:59:59-06:00")),
-    false,
-  );
-
-  assert.equal(
-    isPastEvent(tournament, new Date("2026-08-23T00:00:00-06:00")),
-    true,
+  const endsAt = createEventDate(date, endTime, timeZone);
+  const justBeforeEnd = new Date(endsAt.getTime() - 1);
+  const includesTimedEvent = (events) =>
+    events.some(({ id }) => id === timedEvent.id);
+  assert.equal(includesTimedEvent(getPastEvents(justBeforeEnd)), false);
+  assert.equal(includesTimedEvent(getPastEvents(endsAt)), true);
+  assert.ok(
+    getEventPath(timedEvent, "es", endsAt).startsWith(EVENT_PATHS.es.archived),
   );
 });
 
