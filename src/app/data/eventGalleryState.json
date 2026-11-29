@@ -20,6 +20,11 @@
     "3er-examen-2026": {
       "fingerprint": "8384a372470957b3b714c6e6923d8b10fd9a9d94af2d0aa545898351e70fab74",
       "hadDriveImages": true
+    },
+    "seminario-noviembre-2026": {
+      "fingerprint": "6777c0a5143767c35a449e7324ac700fe02e1f1b151b45b48384afec6bccff6a",
+      "flyerKey": "2e3b29713f68d221b745ba7f20055fa8a8e1a2d7570be441dc557280cc657a34",
+      "hadDriveImages": true
     }
   },
   "checks": {
