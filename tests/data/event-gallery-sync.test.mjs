@@ -211,6 +211,11 @@ test("reorders a published Drive album by natural filename without dropping phot
     photoShapes(migrated.galleries[event.slug]),
     photoShapes(album),
   );
+  assert.deepEqual(
+    migrated.galleries[event.slug].images.map(({ shareId }) => shareId),
+    album.images.map(({ shareId }) => shareId),
+  );
+  assert.equal(new Set(album.images.map(({ shareId }) => shareId)).size, 2);
   assert.match(migrated.warnings.join("\n"), /3\.jpeg: invalid image/);
   assert.equal((await sync()).importedCount, 0);
 

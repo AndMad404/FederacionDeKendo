@@ -1,6 +1,8 @@
 import { lazy, Suspense, useMemo } from "react";
 import type { MouseEvent } from "react";
 import { EVENT_GALLERIES } from "../data/eventGalleries";
+import { getEventPhotoPath, getEventPhotoImageUrl } from "../utils/eventRoutes";
+import { ShareButton } from "./ui/ShareButton";
 import { useLanguage } from "../config/i18n";
 import { useCarousel } from "../hooks/useCarousel";
 import { useGalleryLightbox } from "../hooks/useGalleryLightbox";
@@ -20,11 +22,13 @@ const FEATURED_IMAGE_SIZES =
 interface HistoricalEventGalleryProps {
   eventId: string;
   eventTitle: string;
+  selectedPhotoId?: string;
 }
 
 export function HistoricalEventGallery({
   eventId,
   eventTitle,
+  selectedPhotoId,
 }: HistoricalEventGalleryProps) {
   const { language, copy } = useLanguage();
   const gallery = EVENT_GALLERIES[eventId];
@@ -69,15 +73,21 @@ export function HistoricalEventGallery({
   const firstLandscapeIndex = images.findIndex(
     (image) => image.width >= image.height,
   );
+  const selectedIndex = gallery?.images.findIndex(
+    (image) => selectedPhotoId && image.shareId === selectedPhotoId,
+  );
   const { index, prev, next, goTo } = useCarousel(
     images.length,
-    !gallery?.driveOrdered && firstLandscapeIndex >= 0
-      ? firstLandscapeIndex
-      : 0,
+    selectedIndex !== undefined && selectedIndex >= 0
+      ? selectedIndex
+      : !gallery?.driveOrdered && firstLandscapeIndex >= 0
+        ? firstLandscapeIndex
+        : 0,
   );
   const {
     closeLightbox,
     lightboxImage,
+    lightboxIndex,
     openLightbox,
     showNext,
     showPrev,
@@ -92,6 +102,23 @@ export function HistoricalEventGallery({
   if (!images.length) return null;
   const featured = images[index];
   const featuredFlyer = isFlyer(featured.id);
+  function sharePhoto(photoIndex: number) {
+    const photo = gallery?.images[photoIndex];
+    if (!photo?.shareId) return null;
+    return (
+      <ShareButton
+        key={photo.shareId}
+        path={getEventPhotoPath(eventId, photo.shareId, language)}
+        title={images[photoIndex].alt}
+        photoSrc={
+          import.meta.env.DEV
+            ? photo.src
+            : getEventPhotoImageUrl(eventId, photo.shareId)
+        }
+      />
+    );
+  }
+  const featuredShare = sharePhoto(index);
   const openFeatured = (event: MouseEvent<HTMLButtonElement>) => {
     if (consumeSwipe()) {
       event.preventDefault();
@@ -103,10 +130,10 @@ export function HistoricalEventGallery({
   return (
     <section
       aria-label={`${flyerOnly ? labels.officialImage : labels.eventPhotos} ${eventTitle}`}
-      className={`-mx-3 grid min-w-0 w-[calc(100%_+_1.5rem)] content-start gap-2.5 sm:mx-0 sm:w-full xl:[&_[role=group]]:h-[var(--event-thumbnail-height)] ${!flyerOnly && images.length === 1 ? "xl:self-stretch xl:content-stretch" : ""} ${images.length > 6 ? "sm:[&_[role=group]]:justify-start" : ""}`}
+      className={`-mx-3 grid min-w-0 w-[calc(100%_+_1.5rem)] content-start gap-2.5 sm:mx-0 sm:w-full xl:[&_[role=group]]:h-[var(--event-thumbnail-height)] ${!flyerOnly && images.length === 1 ? "xl:self-stretch" : ""} ${images.length > 6 ? "sm:[&_[role=group]]:justify-start" : ""}`}
     >
       <figure
-        className={`group relative cursor-pointer overflow-hidden rounded-xl bg-white ${flyerOnly ? "h-[min(75svh,48rem)] xl:h-[var(--event-poster-height)]" : images.length === 1 ? "aspect-video xl:aspect-auto xl:h-full" : "aspect-video xl:aspect-auto xl:h-[var(--event-featured-height)]"}`}
+        className={`group relative cursor-pointer overflow-hidden rounded-xl bg-white ${flyerOnly ? "h-[min(75svh,48rem)] xl:h-[var(--event-poster-height)]" : images.length === 1 ? "aspect-video xl:aspect-auto xl:h-[var(--event-poster-height)]" : "aspect-video xl:aspect-auto xl:h-[var(--event-featured-height)]"}`}
       >
         <picture>
           <img
@@ -155,6 +182,11 @@ export function HistoricalEventGallery({
           </div>
         ) : null}
       </figure>
+      {featuredShare ? (
+        <div data-photo-share className="justify-self-center">
+          {featuredShare}
+        </div>
+      ) : null}
       {images.length > 1 ? (
         <GalleryThumbnails
           images={images}
@@ -171,7 +203,11 @@ export function HistoricalEventGallery({
             total={images.length}
             containImage={isFlyer(lightboxImage.id)}
             triggerRef={triggerRef}
-            onClose={closeLightbox}
+            shareAction={sharePhoto(lightboxIndex)}
+            onClose={() => {
+              goTo(lightboxIndex);
+              closeLightbox();
+            }}
             onPrev={showPrev}
             onNext={showNext}
           />

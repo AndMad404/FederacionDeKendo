@@ -1,3 +1,4 @@
+import { ShareButton } from "../ui/ShareButton";
 import { Info, MapPin } from "lucide-react";
 import { Link } from "react-router";
 import {
@@ -96,14 +97,21 @@ export function UpcomingEventCard({ event, index }: UpcomingEventCardProps) {
         </span>
       )}
 
-      <Link
-        to={getEventPath(event, language)}
-        aria-label={`${copy.common.eventDetails}: ${event.title}`}
-        className={`col-start-2 row-start-2 w-fit justify-self-center md:max-lg:portrait:justify-self-end ${eventDetailsClass} ${focusRingClass}`}
-      >
-        <Info className="mr-1.5 size-4 shrink-0" aria-hidden="true" />
-        {copy.common.eventDetails}
-      </Link>
+      <div className="col-start-2 row-start-2 flex min-w-0 items-center justify-center gap-1 md:max-lg:portrait:justify-self-end">
+        <Link
+          to={getEventPath(event, language)}
+          aria-label={`${copy.common.eventDetails}: ${event.title}`}
+          className={`${eventDetailsClass} ${focusRingClass}`}
+        >
+          <Info className="mr-1.5 size-4 shrink-0" aria-hidden="true" />
+          {copy.common.eventDetails}
+        </Link>
+        <ShareButton
+          path={getEventPath(event, language)}
+          title={event.title}
+          iconOnly
+        />
+      </div>
     </li>
   );
 }

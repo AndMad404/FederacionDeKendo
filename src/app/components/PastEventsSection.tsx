@@ -13,6 +13,7 @@ import {
   primaryButtonClass,
 } from "../styles/shared";
 import { getEventDateLabel } from "../utils/calendarEventPresentation";
+import { ShareButton } from "./ui/ShareButton";
 import { getEventPath, getPastEvents } from "../utils/eventRoutes";
 import { EVENT_GALLERIES } from "../data/eventGalleries";
 import { EventThumbnail } from "./events/EventThumbnail";
@@ -256,12 +257,18 @@ export function PastEventsSection() {
                         />
                       )}
                     </div>
-                    <Link
-                      to={getEventPath(event, language)}
-                      className={`order-4 text-center text-sm ${primaryButtonClass} ${focusRingClass}`}
-                    >
-                      {copy.archive.viewEvent}
-                    </Link>
+                    <div className="order-4 flex items-center gap-2">
+                      <Link
+                        to={getEventPath(event, language)}
+                        className={`flex-1 text-center text-sm ${primaryButtonClass} ${focusRingClass}`}
+                      >
+                        {copy.archive.viewEvent}
+                      </Link>
+                      <ShareButton
+                        path={getEventPath(event, language)}
+                        title={event.title}
+                      />
+                    </div>
                   </li>
                 );
               })}

@@ -3,6 +3,8 @@ import {
   EVENT_PATHS,
   findEventByPathname,
   getEventPath,
+  getEventPhotoFromPath,
+  getEventPhotoPath,
   getEventSlugFromPath,
 } from "../utils/eventRoutes";
 import { hasDistinctEventTranslation } from "../utils/localizedEvents";
@@ -31,6 +33,16 @@ function normalizePathname(pathname: string) {
 
 export function getLocalizedPath(pathname: string, language: Language) {
   const normalized = normalizePathname(pathname);
+  const photo = getEventPhotoFromPath(normalized);
+  if (photo) {
+    return getEventPhotoPath(
+      photo.event.id,
+      photo.shareId,
+      language === "en" && hasDistinctEventTranslation(photo.event)
+        ? "en"
+        : "es",
+    );
+  }
   if (
     normalized === EVENT_PATHS.es.current ||
     normalized === EVENT_PATHS.en.current
@@ -156,6 +168,13 @@ export const COPY = {
       eventDetails: "Detalles del evento",
       linkCopied: "Enlace copiado",
       shareEvent: "Compartir evento",
+      sharePhoto: "Compartir foto",
+      shareOnDevice: "Compartir enlace",
+      copyLink: "Copiar enlace",
+      shareFile: "Compartir archivo",
+      downloadPhoto: "Descargar foto",
+      shareError: "No se pudo completar la acción.",
+      closeShare: "Cerrar opciones para compartir",
     },
     calendar: {
       title: "Calendario de Eventos",
@@ -314,6 +333,13 @@ export const COPY = {
       eventDetails: "Event details",
       linkCopied: "Link copied",
       shareEvent: "Share event",
+      sharePhoto: "Share photo",
+      shareOnDevice: "Share link",
+      copyLink: "Copy link",
+      shareFile: "Share file",
+      downloadPhoto: "Download photo",
+      shareError: "The action could not be completed.",
+      closeShare: "Close sharing options",
     },
     calendar: {
       title: "Upcoming Events Calendar",

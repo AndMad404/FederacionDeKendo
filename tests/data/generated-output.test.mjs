@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import {
@@ -13,6 +14,7 @@ import {
 import { MOBILE_PAST_EVENTS_PAGE_SIZE } from "../../src/app/config/events.ts";
 import {
   getEventPath,
+  getEventPhotoFromPath,
   getPastEvents,
 } from "../../src/app/utils/eventRoutes.ts";
 
@@ -193,6 +195,47 @@ test("uses the WebP social card in generated Open Graph metadata", async () => {
     assert.match(html, /og:image:width" content="1200"/);
     assert.match(html, /og:image:height" content="630"/);
   }
+});
+
+test("prerenders photo-specific social previews and the institutional fallback", async () => {
+  const routes = getRouteManifest({ includeEventPhotos: true });
+  const photoRoutes = routes.filter((route) =>
+    getEventPhotoFromPath(route.path),
+  );
+  assert.ok(photoRoutes.length > 0);
+  for (const route of photoRoutes) {
+    const photo = getEventPhotoFromPath(route.path);
+    const html = await readDist(route.path.slice(1) + "index.html");
+    const seo = getRouteSeoPayload(route);
+    assert.equal(route.socialImage.source, photo.image.src);
+    assert.ok(html.includes('src="' + photo.image.src + '"'));
+    assert.ok(
+      html.includes('property="og:url" content="' + seo.canonicalUrl + '"'),
+    );
+    assert.ok(
+      html.includes('property="og:image" content="' + seo.image.url + '"'),
+    );
+    assert.match(html, /property="og:image:type" content="image\/jpeg"/);
+    assert.equal(seo.robots, "noindex, follow");
+    const jpeg = await readFile(
+      new URL("../../dist" + new URL(seo.image.url).pathname, import.meta.url),
+    );
+    assert.equal(jpeg.subarray(0, 3).toString("hex"), "ffd8ff");
+  }
+
+  const eventRoutes = getRouteManifest().filter(
+    (route) => route.component === "event",
+  );
+  const coverRoute = eventRoutes.find((route) => route.socialImage);
+  const fallbackRoute = eventRoutes.find((route) => !route.socialImage);
+  assert.ok(coverRoute && fallbackRoute);
+  const cover = await readDist(coverRoute.path.slice(1) + "index.html");
+  assert.match(cover, /property="og:image:type" content="image\/jpeg"/);
+  const fallback = await readDist(fallbackRoute.path.slice(1) + "index.html");
+  const home = getRouteSeoPayload(routes.find((route) => route.path === "/"));
+  assert.ok(
+    fallback.includes('property="og:image" content="' + home.image.url + '"'),
+  );
 });
 
 test("renders indexable home and calendar routes with canonical metadata", async () => {

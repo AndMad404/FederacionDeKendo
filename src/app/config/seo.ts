@@ -1,5 +1,6 @@
 import seoData from "./seo-data.json";
 import { GALLERY_IMAGES, getGalleryImages } from "../data/gallery";
+import { EVENT_GALLERIES } from "../data/eventGalleries";
 import { CALENDAR_EVENTS } from "../data/calendarEvents";
 import { formatCalendarDateTimeWithOffset } from "../utils/calendarDate.ts";
 import {
@@ -15,6 +16,9 @@ import {
   getEventPath,
   getEventLegacySlugs,
   getEventPublicSlug,
+  getEventPhotoFromPath,
+  getEventPhotoPath,
+  getEventPhotoImageUrl,
 } from "../utils/eventRoutes";
 import { getLanguageFromPathname, type Language } from "./i18n";
 import {
@@ -73,6 +77,13 @@ export interface RouteMeta {
   schemaType: SchemaType;
   preloadImage?: PreloadImage;
   eventId?: string;
+  socialImage?: {
+    source: string;
+    url: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
   archivePage?: number;
   /** Whether this route is approved for public indexing after site launch. */
   indexable?: boolean;
@@ -201,7 +212,7 @@ function normalizeRoutePath(pathname: string) {
   return pathname.endsWith("/") ? pathname : `${pathname}/`;
 }
 
-function absoluteUrl(path: string) {
+export function absoluteUrl(path: string) {
   if (/^https?:\/\//.test(path)) return path;
 
   return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
@@ -478,6 +489,15 @@ export function getRouteMeta(pathname: string) {
   const configuredRoute = ROUTE_META[normalizedPath];
   if (configuredRoute) return configuredRoute;
 
+  const photo = getEventPhotoFromPath(normalizedPath);
+  if (photo)
+    return createEventPhotoRouteMeta(
+      photo.event,
+      photo.language,
+      photo.shareId,
+      photo.image,
+    );
+
   const event = findEventByPathname(normalizedPath);
   const language = getLanguageFromPathname(pathname);
   if (event && getLocalizedEvent(event, language)) {
@@ -490,14 +510,27 @@ export function getRouteMeta(pathname: string) {
   );
 }
 
-export function getRouteManifest() {
+export function getRouteManifest({ includeEventPhotos = false } = {}) {
   return [
     ...Object.values(ROUTE_META),
     ...CALENDAR_EVENTS.flatMap((event) => {
       const spanishRoute = createEventRouteMeta(event, "es");
-      return hasDistinctEventTranslation(event)
+      const translations = hasDistinctEventTranslation(event);
+      const routes = translations
         ? [spanishRoute, createEventRouteMeta(event, "en")]
         : [spanishRoute];
+      if (!includeEventPhotos) return routes;
+      const images = new Map(
+        (EVENT_GALLERIES[event.id]?.images ?? []).flatMap((image) =>
+          image.shareId ? [[image.shareId, image] as const] : [],
+        ),
+      );
+      for (const [shareId, image] of images) {
+        routes.push(createEventPhotoRouteMeta(event, "es", shareId, image));
+        if (translations)
+          routes.push(createEventPhotoRouteMeta(event, "en", shareId, image));
+      }
+      return routes;
     }),
   ];
 }
@@ -583,6 +616,12 @@ function createEventRouteMeta(
     throw new Error(`Missing valid ${language} translation for ${event.id}.`);
   }
   const calendarMeta = CALENDAR_META[language];
+  const gallery = EVENT_GALLERIES[event.id];
+  const cover =
+    gallery?.images.find((image) => image.kind === "flyer") ??
+    (gallery?.posterSource
+      ? gallery.images[0]
+      : (gallery?.thumbnail ?? gallery?.images[0]));
   const englishAlternate = hasDistinctEventTranslation(event);
   return {
     path: getEventPath(event, language),
@@ -601,6 +640,9 @@ function createEventRouteMeta(
       localizedEvent,
       language,
     }),
+    socialImage: cover?.shareId
+      ? getEventSocialImage(event.id, cover.shareId, cover)
+      : undefined,
     image: calendarMeta.image,
     imageAlt: calendarMeta.imageAlt,
     imageWidth: calendarMeta.imageWidth,
@@ -610,6 +652,42 @@ function createEventRouteMeta(
     indexable: EVENT_INDEXING_ENABLED,
     noindex: !EVENT_INDEXING_ENABLED,
     canonicalWhileNoindex: true,
+  };
+}
+
+type EventPhoto = NonNullable<
+  ReturnType<typeof getEventPhotoFromPath>
+>["image"];
+
+function getEventSocialImage(
+  eventId: string,
+  shareId: string,
+  image: EventPhoto,
+) {
+  return {
+    source: image.src,
+    url: getEventPhotoImageUrl(eventId, shareId),
+    alt: image.alt,
+    width: image.width,
+    height: image.height,
+  };
+}
+
+function createEventPhotoRouteMeta(
+  event: (typeof CALENDAR_EVENTS)[number],
+  language: Language,
+  shareId: string,
+  image: EventPhoto,
+): RouteMeta {
+  const meta = createEventRouteMeta(event, language);
+  return {
+    ...meta,
+    path: getEventPhotoPath(event.id, shareId, language),
+    alternatePath: hasDistinctEventTranslation(event)
+      ? getEventPhotoPath(event.id, shareId, language === "es" ? "en" : "es")
+      : undefined,
+    socialImage: getEventSocialImage(event.id, shareId, image),
+    noindex: true,
   };
 }
 
@@ -645,7 +723,17 @@ function getRouteImageUrl(meta: RouteMeta) {
   return absoluteUrl(meta.image || DATA.defaultImage);
 }
 
-function getRouteImageMetadata() {
+function getRouteImageMetadata(meta?: RouteMeta) {
+  const image = meta?.socialImage;
+  if (image) {
+    return {
+      url: absoluteUrl(image.url),
+      alt: image.alt,
+      width: image.width,
+      height: image.height,
+      type: "image/jpeg",
+    };
+  }
   return {
     url: absoluteUrl(DATA.defaultImage),
     alt: DEFAULT_SOCIAL_IMAGE_ALT,
@@ -811,7 +899,7 @@ export function getRouteSeoPayload(meta: RouteMeta): RouteSeoPayload {
         : getCanonicalUrl(meta),
     siteName: SITE_NAME,
     locale: meta.locale,
-    image: getRouteImageMetadata(),
+    image: getRouteImageMetadata(meta),
     structuredData: noindex ? null : getRouteStructuredData(meta),
     preloadImage: meta.preloadImage,
   };
