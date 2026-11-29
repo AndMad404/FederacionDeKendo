@@ -521,9 +521,10 @@ export function getRouteManifest({ includeEventPhotos = false } = {}) {
         : [spanishRoute];
       if (!includeEventPhotos) return routes;
       const images = new Map(
-        (EVENT_GALLERIES[event.id]?.images ?? []).flatMap((image) =>
-          image.shareId ? [[image.shareId, image] as const] : [],
-        ),
+        EVENT_GALLERIES[event.id]?.images.map((image) => [
+          image.shareId,
+          image,
+        ]),
       );
       for (const [shareId, image] of images) {
         routes.push(createEventPhotoRouteMeta(event, "es", shareId, image));
@@ -640,7 +641,7 @@ function createEventRouteMeta(
       localizedEvent,
       language,
     }),
-    socialImage: cover?.shareId
+    socialImage: cover
       ? getEventSocialImage(event.id, cover.shareId, cover)
       : undefined,
     image: calendarMeta.image,

@@ -6,7 +6,7 @@ import { useLanguage } from "../../config/i18n";
 import {
   actionControlSurfaceClass,
   focusRingClass,
-  textButtonInteractionClass,
+  iconButtonInteractionClass,
 } from "../../styles/shared";
 
 const optionClass = `inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-semibold hover:bg-site-media ${focusRingClass}`;
@@ -15,17 +15,9 @@ interface ShareButtonProps {
   path: string;
   title: string;
   photoSrc?: string;
-  iconOnly?: boolean;
-  className?: string;
 }
 
-export function ShareButton({
-  path,
-  title,
-  photoSrc,
-  iconOnly = false,
-  className = "",
-}: ShareButtonProps) {
+export function ShareButton({ path, title, photoSrc }: ShareButtonProps) {
   const { copy } = useLanguage();
   const labels = copy.common;
   const label = photoSrc ? labels.sharePhoto : labels.shareEvent;
@@ -88,12 +80,11 @@ export function ShareButton({
         type="button"
         aria-label={label}
         aria-haspopup="dialog"
-        title={iconOnly ? label : undefined}
+        title={label}
         onClick={openOptions}
-        className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-bold hover:bg-site-action hover:text-site-on-dark ${iconOnly ? "min-w-11 shrink-0 desktop-fine:min-h-8 desktop-fine:min-w-8" : "px-3"} ${actionControlSurfaceClass} ${textButtonInteractionClass} ${focusRingClass} ${className}`}
+        className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center self-center rounded-full hover:bg-site-action hover:text-site-on-dark desktop-fine:size-8 ${actionControlSurfaceClass} ${iconButtonInteractionClass} ${focusRingClass}`}
       >
         <Share2 className="size-4 shrink-0" aria-hidden="true" />
-        {iconOnly ? null : label}
       </button>
       {open
         ? createPortal(

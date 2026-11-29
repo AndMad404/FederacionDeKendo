@@ -106,11 +106,7 @@ export function UpcomingEventCard({ event, index }: UpcomingEventCardProps) {
           <Info className="mr-1.5 size-4 shrink-0" aria-hidden="true" />
           {copy.common.eventDetails}
         </Link>
-        <ShareButton
-          path={getEventPath(event, language)}
-          title={event.title}
-          iconOnly
-        />
+        <ShareButton path={getEventPath(event, language)} title={event.title} />
       </div>
     </li>
   );

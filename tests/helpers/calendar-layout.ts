@@ -210,7 +210,7 @@ export async function calendarLayoutFindings(
         // The approved single-photo variant omits its thumbnail strip.
         if (
           expectedPhotos > 1 ||
-          gallery.querySelectorAll("figure button").length > 1
+          gallery.querySelector("figure button[data-direction]")
         )
           selectors.push('[role="group"]');
         for (const selector of selectors) {

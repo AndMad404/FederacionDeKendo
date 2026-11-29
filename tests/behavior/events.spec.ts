@@ -336,6 +336,56 @@ test("shares the same photo from both views and opens its deep link", async ({
   );
 });
 
+test("shows the share icon for each photo in past and upcoming events", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparePage(page, "/eventos/pasados/seminario-noviembre-2026/");
+  const thumbnails = page.getByRole("group", {
+    name: "Seleccionar fotografía",
+  });
+  const figure = page.locator("main figure");
+  const share = figure.getByRole("button", { name: "Compartir foto" });
+  const links = new Set<string>();
+  const photos = await thumbnails.getByRole("button").all();
+  expect(photos.length).toBeGreaterThan(1);
+  for (const photo of photos) {
+    await photo.click();
+    await expect(share).toHaveText("");
+    const bounds = await share.evaluate((control) => {
+      const image = control.closest("figure")!.querySelector("img")!;
+      const width = Number(image.getAttribute("width"));
+      const height = Number(image.getAttribute("height"));
+      const frame = image.getBoundingClientRect();
+      const scale = Math.min(frame.width / width, frame.height / height);
+      const photoRight = frame.x + (frame.width + width * scale) / 2;
+      const photoBottom = frame.y + (frame.height + height * scale) / 2;
+      const icon = control.getBoundingClientRect();
+      return {
+        right: photoRight - icon.right,
+        bottom: photoBottom - icon.bottom,
+      };
+    });
+    expect(bounds.right).toBeCloseTo(12, 0);
+    expect(bounds.bottom).toBeCloseTo(12, 0);
+    await share.click();
+    const dialog = page.getByRole("dialog", { name: "Compartir foto" });
+    links.add(
+      (await dialog
+        .getByRole("link", { name: "Facebook" })
+        .getAttribute("href"))!,
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+  expect(links.size).toBe(photos.length);
+
+  const { eventLink } = await discoverUpcomingEvent(page);
+  await eventLink.click();
+  await expect(share).toBeVisible();
+  await expect(share).toHaveText("");
+});
+
 test("offers the event link from Inicio, Calendario and the archive", async ({
   page,
 }) => {
@@ -347,6 +397,7 @@ test("offers the event link from Inicio, Calendario and the archive", async ({
     const share = page
       .getByRole("button", { name: "Compartir evento", exact: true })
       .first();
+    await expect(share).toHaveText("");
     const card = share.locator("xpath=ancestor::li[1]");
     const eventPath = await card
       .getByRole("link", { name: /Detalles del evento|Ver evento/ })

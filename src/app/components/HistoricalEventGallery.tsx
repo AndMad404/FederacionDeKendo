@@ -74,7 +74,7 @@ export function HistoricalEventGallery({
     (image) => image.width >= image.height,
   );
   const selectedIndex = gallery?.images.findIndex(
-    (image) => selectedPhotoId && image.shareId === selectedPhotoId,
+    (image) => image.shareId === selectedPhotoId,
   );
   const { index, prev, next, goTo } = useCarousel(
     images.length,
@@ -104,7 +104,7 @@ export function HistoricalEventGallery({
   const featuredFlyer = isFlyer(featured.id);
   function sharePhoto(photoIndex: number) {
     const photo = gallery?.images[photoIndex];
-    if (!photo?.shareId) return null;
+    if (!photo) return null;
     return (
       <ShareButton
         key={photo.shareId}
@@ -181,12 +181,22 @@ export function HistoricalEventGallery({
             />
           </div>
         ) : null}
-      </figure>
-      {featuredShare ? (
-        <div data-photo-share className="justify-self-center">
-          {featuredShare}
+        <div
+          className={`pointer-events-none absolute inset-0 z-10 grid place-items-center [container-type:size] ${images.length === 1 ? "top-(--event-page-bottom-padding)" : ""}`}
+        >
+          <div
+            className="relative"
+            style={{
+              width: `min(100cqw, calc(100cqh * ${featured.width / featured.height}))`,
+              aspectRatio: featured.width / featured.height,
+            }}
+          >
+            <div className="pointer-events-auto absolute bottom-3 right-3">
+              {featuredShare}
+            </div>
+          </div>
         </div>
-      ) : null}
+      </figure>
       {images.length > 1 ? (
         <GalleryThumbnails
           images={images}

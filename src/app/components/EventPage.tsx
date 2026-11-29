@@ -70,7 +70,6 @@ export function EventPage() {
     const article = content?.querySelector("article");
     const actions = article?.querySelector("aside");
     const gallery = content?.querySelector("figure")?.parentElement;
-    const share = gallery?.querySelector<HTMLElement>("[data-photo-share]");
     const footer = document.querySelector("footer");
     if (
       !content ||
@@ -94,17 +93,13 @@ export function EventPage() {
         footer.getBoundingClientRect().height -
         contentTop -
         bottomPadding;
-      const shareHeight = share ? share.offsetHeight + galleryRowGap : 0;
       const articleBox = article.getBoundingClientRect();
       const actionsBox = actions.getBoundingClientRect();
       const galleryHeight = Math.max(articleBox.height, availableHeight);
-      content.style.setProperty(
-        "--event-poster-height",
-        `${Math.max(1, galleryHeight - shareHeight)}px`,
-      );
+      content.style.setProperty("--event-poster-height", `${galleryHeight}px`);
       content.style.setProperty(
         "--event-featured-height",
-        `${Math.max(1, galleryHeight - shareHeight - actionsBox.height - galleryRowGap)}px`,
+        `${Math.max(1, galleryHeight - actionsBox.height - galleryRowGap)}px`,
       );
       content.style.setProperty(
         "--event-thumbnail-height",
@@ -116,7 +111,6 @@ export function EventPage() {
     observer.observe(article);
     observer.observe(actions);
     observer.observe(footer);
-    if (share) observer.observe(share);
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
@@ -129,12 +123,7 @@ export function EventPage() {
   if (!event) return null;
 
   const isPast = now ? isPastEvent(event, now) : false;
-  const hasGallery =
-    (Boolean(selectedPhoto) ||
-      isPast ||
-      Boolean(EVENT_GALLERIES[event.id]?.posterSource) ||
-      EVENT_GALLERIES[event.id]?.images[0]?.kind === "flyer") &&
-    Boolean(EVENT_GALLERIES[event.id]?.images.length);
+  const hasGallery = Boolean(EVENT_GALLERIES[event.id]?.images.length);
   const locationUrl = event.location
     ? getLocationMapUrl(event.location)
     : undefined;

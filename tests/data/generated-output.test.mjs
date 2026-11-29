@@ -11,10 +11,12 @@ import {
   getExpectedEventZoneName,
   readDist,
 } from "../helpers/generated-output-fixtures.mjs";
+import { EVENT_GALLERIES } from "../../src/app/data/eventGalleries.ts";
 import { MOBILE_PAST_EVENTS_PAGE_SIZE } from "../../src/app/config/events.ts";
 import {
   getEventPath,
   getEventPhotoFromPath,
+  getEventPhotoPath,
   getPastEvents,
 } from "../../src/app/utils/eventRoutes.ts";
 
@@ -203,6 +205,16 @@ test("prerenders photo-specific social previews and the institutional fallback",
     getEventPhotoFromPath(route.path),
   );
   assert.ok(photoRoutes.length > 0);
+  const publishedPaths = new Set(photoRoutes.map(({ path }) => path));
+  for (const event of CALENDAR_EVENTS) {
+    for (const image of EVENT_GALLERIES[event.id]?.images ?? []) {
+      assert.match(image.shareId ?? "", /^[a-f0-9]{24}$/, image.src);
+      assert.ok(
+        publishedPaths.has(getEventPhotoPath(event.id, image.shareId, "es")),
+        image.src,
+      );
+    }
+  }
   for (const route of photoRoutes) {
     const photo = getEventPhotoFromPath(route.path);
     const html = await readDist(route.path.slice(1) + "index.html");
