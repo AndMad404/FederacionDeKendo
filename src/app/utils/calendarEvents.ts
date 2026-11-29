@@ -1,6 +1,5 @@
 import type { CalendarEvent } from "../types";
 import { addCalendarDays, createEventDate } from "./calendarDate.ts";
-import { calculatePublicPastAt } from "./eventArchive.ts";
 
 export interface UpcomingEventGroup {
   monthKey: string;
@@ -57,15 +56,7 @@ export function getEventInclusiveEndDate(
 }
 
 export function isPastEvent(event: CalendarEvent, now = new Date()) {
-  const lastEventDate = getEventInclusiveEndDate(event) ?? event.date;
-  return (
-    calculatePublicPastAt(lastEventDate, event.timeZone).getTime() <=
-    now.getTime()
-  );
-}
-
-function isUpcomingEvent(event: CalendarEvent, now = new Date()) {
-  return getEventEndDate(event).getTime() > now.getTime();
+  return getEventEndDate(event).getTime() <= now.getTime();
 }
 
 export function getUpcomingEvents(
@@ -74,7 +65,7 @@ export function getUpcomingEvents(
   max = 4,
 ) {
   return [...events]
-    .filter((event) => isUpcomingEvent(event, now))
+    .filter((event) => !isPastEvent(event, now))
     .sort(
       (a, b) => getEventStartDate(a).getTime() - getEventStartDate(b).getTime(),
     )
