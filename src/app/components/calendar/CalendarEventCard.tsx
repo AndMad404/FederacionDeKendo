@@ -39,8 +39,9 @@ export function CalendarEventCard({
     ? getEventLocationName(event.location)
     : undefined;
   const locationDescriptionId = `${event.id}-calendar-location`;
-  const isGeneratedThumbnail =
-    getEventThumbnail(event.id)?.source === "generated";
+  const thumbnail = getEventThumbnail(event.id);
+  const eventPath = getEventPath(event, language);
+  const share = <ShareButton path={eventPath} title={event.title} />;
 
   return (
     <li
@@ -82,8 +83,9 @@ export function CalendarEventCard({
         calendarArtwork
         portraitOnTablet={portraitOnTablet}
         fit="contain"
+        overlay={share}
         className={`${
-          isGeneratedThumbnail
+          thumbnail?.source === "generated"
             ? "min-h-0 shrink-0 page-fit:shrink page-fit:basis-0 page-fit:flex-1 page-fit:aspect-auto"
             : "max-h-48 min-h-0 shrink page-fit:max-h-none page-fit:basis-0 page-fit:flex-1 page-fit:aspect-auto [&_img]:w-auto"
         } ${
@@ -94,7 +96,9 @@ export function CalendarEventCard({
               : "md:max-xl:portrait:aspect-[4/3] md:max-xl:portrait:max-h-none md:max-xl:portrait:shrink-0 md:max-xl:portrait:[&_img]:w-full"
         }`}
       />
-      <div className="mt-auto grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-stretch gap-2 pt-2 page-fit:gap-2 page-fit:pt-0">
+      <div
+        className={`mt-auto grid w-full shrink-0 items-stretch gap-2 pt-2 page-fit:gap-2 page-fit:pt-0 ${thumbnail ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,1fr)_auto_auto]"}`}
+      >
         {locationUrl ? (
           <a
             href={locationUrl}
@@ -119,13 +123,13 @@ export function CalendarEventCard({
           </span>
         )}
         <Link
-          to={getEventPath(event, language)}
+          to={eventPath}
           aria-label={`${copy.common.eventDetails}: ${event.title}`}
           className={`inline-flex min-h-11 origin-center cursor-pointer items-center justify-center rounded-full control-primary border border-site-action bg-site-action px-2 py-2 text-xs font-semibold sm:px-4 sm:text-sm text-site-on-dark desktop-fine:min-h-8 desktop-fine:px-3 desktop-fine:py-1 hover:bg-site-surface hover:text-site-action hover:[&_svg]:text-site-action ${textButtonInteractionClass} ${focusRingClass}`}
         >
           {copy.common.eventDetails}
         </Link>
-        <ShareButton path={getEventPath(event, language)} title={event.title} />
+        {thumbnail ? null : share}
       </div>
     </li>
   );

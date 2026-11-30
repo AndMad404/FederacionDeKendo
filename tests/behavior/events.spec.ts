@@ -117,6 +117,9 @@ test("homepage event details link to the canonical event page", async ({
     name: "Detalles del evento: Gasshuku Monteverde",
   });
   await expect(eventLink).toHaveAttribute("href", GASSHUKU_EVENT_PATH);
+  await expect(
+    page.getByRole("button", { name: "Compartir evento", exact: true }),
+  ).toHaveCount(0);
   const path = await eventLink.getAttribute("href");
   expect(path).toMatch(/^\/eventos\/[^/]+\/$/);
   await eventLink.click();
@@ -419,12 +422,12 @@ test("shows the share icon for each photo in past and upcoming events", async ({
   await expect(share).toHaveText("");
 });
 
-test("offers the event link from Inicio, Calendario and the archive", async ({
+test("offers the event link on covers in Calendario and the archive", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(FIXED_UPCOMING_TIME);
-  for (const path of ["/", "/eventos/", "/eventos/pasados/"]) {
+  for (const path of ["/eventos/", "/eventos/pasados/"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const share = page
@@ -439,6 +442,13 @@ test("offers the event link from Inicio, Calendario and the archive", async ({
     const bounds = await share.boundingBox();
     expect(bounds!.width).toBeGreaterThanOrEqual(44);
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    const cover = (await card.locator("[data-event-thumbnail]").boundingBox())!;
+    const rightInset = cover.x + cover.width - bounds!.x - bounds!.width;
+    const bottomInset = cover.y + cover.height - bounds!.y - bounds!.height;
+    expect(rightInset).toBeGreaterThan(0);
+    expect(rightInset).toBeLessThanOrEqual(12);
+    expect(bottomInset).toBeGreaterThan(0);
+    expect(bottomInset).toBeLessThanOrEqual(12);
     await page.keyboard.press("Enter");
     const options = page.getByRole("dialog", { name: "Compartir evento" });
     const facebook = new URL(

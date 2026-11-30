@@ -215,6 +215,10 @@ export function PastEventsSection() {
               {pageEvents.map((event) => {
                 const gallery = EVENT_GALLERIES[event.id];
                 const thumbnail = getEventThumbnail(event.id, "archive");
+                const eventPath = getEventPath(event, language);
+                const share = (
+                  <ShareButton path={eventPath} title={event.title} />
+                );
 
                 return (
                   <li
@@ -229,25 +233,28 @@ export function PastEventsSection() {
                         {getEventDateLabel(event, language)}
                       </p>
                     </div>
-                    <div
-                      className={`flex items-center justify-center order-3 page-fit:min-h-0 [&>picture]:aspect-[3/4] page-fit:[&>picture]:aspect-auto page-fit:[&>picture]:h-full`}
-                    >
+                    <div className="relative order-3 flex items-center justify-center page-fit:min-h-0 [&>picture]:aspect-[3/4] page-fit:[&>picture]:aspect-auto page-fit:[&>picture]:h-full">
                       {thumbnail ? (
-                        <EventThumbnail
-                          eventId={event.id}
-                          format={"archive"}
-                          fullResolution
-                          className={
-                            event.external && thumbnail.source === "generated"
-                              ? "page-fit:bg-[#fafafa]"
-                              : thumbnail.source === "gallery" &&
-                                  gallery?.posterSource
-                                ? "md:[&_img]:object-cover"
-                                : undefined
-                          }
-                          sizes="(min-width: 1664px) 24rem, (min-width: 1280px) calc((100vw - 10rem) / 4), (min-width: 768px) 50vw, 100vw"
-                          fit={gallery?.posterSource ? "contain" : "cover"}
-                        />
+                        <>
+                          <EventThumbnail
+                            eventId={event.id}
+                            format={"archive"}
+                            fullResolution
+                            className={
+                              event.external && thumbnail.source === "generated"
+                                ? "page-fit:bg-[#fafafa]"
+                                : thumbnail.source === "gallery" &&
+                                    gallery?.posterSource
+                                  ? "md:[&_img]:object-cover"
+                                  : undefined
+                            }
+                            sizes="(min-width: 1664px) 24rem, (min-width: 1280px) calc((100vw - 10rem) / 4), (min-width: 768px) 50vw, 100vw"
+                            fit={gallery?.posterSource ? "contain" : "cover"}
+                          />
+                          <div className="absolute right-2 bottom-2">
+                            {share}
+                          </div>
+                        </>
                       ) : (
                         <EventSummary
                           summary={
@@ -259,15 +266,12 @@ export function PastEventsSection() {
                     </div>
                     <div className="order-4 flex items-center gap-2">
                       <Link
-                        to={getEventPath(event, language)}
+                        to={eventPath}
                         className={`flex-1 text-center text-sm ${primaryButtonClass} ${focusRingClass}`}
                       >
                         {copy.archive.viewEvent}
                       </Link>
-                      <ShareButton
-                        path={getEventPath(event, language)}
-                        title={event.title}
-                      />
+                      {thumbnail ? null : share}
                     </div>
                   </li>
                 );

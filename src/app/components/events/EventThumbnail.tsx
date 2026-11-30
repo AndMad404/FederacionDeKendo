@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EVENT_GALLERIES } from "../../data/eventGalleries";
 import { eventCoverPresentation } from "../../config/eventCoverPresentation";
 import {
@@ -15,6 +15,7 @@ export function EventThumbnail({
   adaptive = false,
   calendarArtwork = adaptive,
   portraitOnTablet = false,
+  overlay,
   sizes = "(min-width: 1024px) 14rem, (min-width: 768px) 50vw, 100vw",
 }: {
   eventId: string;
@@ -26,8 +27,9 @@ export function EventThumbnail({
   adaptive?: boolean;
   calendarArtwork?: boolean;
   portraitOnTablet?: boolean;
+  overlay?: ReactNode;
 }) {
-  const containerRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLElement | null>(null);
   const [portrait, setPortrait] = useState(false);
   const format = adaptive && portrait ? "archive" : requestedFormat;
   const selection = getEventThumbnail(eventId, format);
@@ -120,13 +122,20 @@ export function EventThumbnail({
         ? "aspect-[4/3]"
         : "aspect-[3/4]"
       : "aspect-video";
-  return (
+  const frameClass = `flex ${aspectClass} h-auto w-full max-w-full overflow-hidden rounded-lg bg-site-surface ${className}`;
+  const picture = (
     <picture
-      ref={containerRef}
+      ref={
+        overlay
+          ? undefined
+          : (node) => {
+              containerRef.current = node;
+            }
+      }
       data-event-thumbnail
       data-thumbnail-source={selection?.source}
       data-cover-format={format}
-      className={`flex ${aspectClass} h-auto w-full max-w-full items-center justify-center overflow-hidden rounded-lg bg-site-surface ${className}`}
+      className={`${overlay ? "flex min-h-0 w-full overflow-hidden rounded-lg" : frameClass} items-center justify-center`}
     >
       {tabletCover ? (
         <source
@@ -156,5 +165,20 @@ export function EventThumbnail({
         className={`block h-full max-h-full w-full max-w-full rounded-lg ${officialFlyer ? "object-top" : "object-center"} ${objectFitClass} ${officialFlyer ? "aspect-[8/5]" : ""} ${desktopCover ? "page-fit:w-auto page-fit:aspect-[8/5]" : ""} ${tabletCover ? "md:max-xl:portrait:aspect-auto md:max-xl:portrait:object-contain md:max-xl:portrait:object-center" : ""}`}
       />
     </picture>
+  );
+
+  if (!overlay) return picture;
+
+  return (
+    <div
+      ref={(node) => {
+        containerRef.current = node;
+      }}
+      data-cover-format={format}
+      className={`relative ${frameClass}`}
+    >
+      {picture}
+      <div className="absolute right-2 bottom-2">{overlay}</div>
+    </div>
   );
 }

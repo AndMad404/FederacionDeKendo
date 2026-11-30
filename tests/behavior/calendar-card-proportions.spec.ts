@@ -27,7 +27,7 @@ for (const viewport of [
             .querySelector("picture")!
             .getBoundingClientRect();
           const actionRow =
-            element.querySelector("picture")!.nextElementSibling!;
+            element.querySelector("a.control-primary")!.parentElement!;
           const actions = [...actionRow.children].map((action) => ({
             rect: action.getBoundingClientRect().toJSON(),
             grow: getComputedStyle(action).flexGrow,
