@@ -142,12 +142,23 @@ test("shares the canonical page and displays the complete description", async ({
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Compartir evento" }).click();
+  const share = page.getByRole("dialog", { name: "Compartir evento" });
+  await share.getByText("Instagram", { exact: true }).click();
+  const instagram = share.locator("details");
   await expect(
-    page.getByRole("button", { name: "Enlace copiado" }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    new URL(path, page.url()).href,
+    instagram.getByRole("link", { name: "Abrir Instagram" }),
+  ).toHaveAttribute("href", "https://www.instagram.com/");
+  await instagram.getByRole("button", { name: "Copiar enlace" }).click();
+  await expect(share.getByRole("status")).toHaveText("Enlace copiado");
+  const copiedUrl = new URL(
+    await page.evaluate(() => navigator.clipboard.readText()),
   );
+  expect(copiedUrl.pathname).toBe(path);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    copiedUrl.href,
+  );
+  await page.keyboard.press("Escape");
 
   await expect(
     page.getByRole("heading", { name: "Descripción", level: 2 }).locator("+ p"),
@@ -270,7 +281,10 @@ test("shares the same photo from both views and opens its deep link", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: ({ files }: ShareData) => files?.[0]?.type === "image/jpeg",
+    });
     Object.defineProperty(navigator, "share", {
       value: async ({ files }: ShareData) => {
         document.body.dataset.sharedFile = files?.[0]?.name;
@@ -299,10 +313,17 @@ test("shares the same photo from both views and opens its deep link", async ({
   const image = await share
     .getByRole("link", { name: "Descargar foto" })
     .getAttribute("href");
-  await share.getByRole("button", { name: "Compartir archivo" }).click();
+  await share.getByText("Instagram", { exact: true }).click();
+  await share
+    .getByRole("button", { name: "Elegir Instagram en el dispositivo" })
+    .click();
+  const jpegName = image!
+    .split("/")
+    .pop()!
+    .replace(/\.[^.]+$/, ".jpg");
   await expect(page.locator("body")).toHaveAttribute(
     "data-shared-file",
-    image!.split("/").pop()!,
+    jpegName,
   );
   await page.keyboard.press("Escape");
   await expect(share).toBeHidden();
@@ -314,6 +335,9 @@ test("shares the same photo from both views and opens its deep link", async ({
   await expect(
     gallery.getByRole("button", { name: /Abrir Fotografía 2/ }),
   ).toBeFocused();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false });
+  });
   await gallery.getByRole("button", { name: "Compartir foto" }).click();
   await expect(share.getByRole("link", { name: "Facebook" })).toHaveAttribute(
     "href",
@@ -326,6 +350,15 @@ test("shares the same photo from both views and opens its deep link", async ({
   await expect(
     share.getByRole("link", { name: "Descargar foto" }),
   ).toHaveAttribute("href", image!);
+  await share.getByText("Instagram", { exact: true }).click();
+  await expect(
+    share.getByRole("button", { name: "Elegir Instagram en el dispositivo" }),
+  ).toHaveCount(0);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    share.getByRole("link", { name: "Descargar JPG para Instagram" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(jpegName);
   await page.goto(photoUrl.pathname);
   await expect(
     gallery.getByRole("button", { name: /Abrir Fotografía 2/ }),

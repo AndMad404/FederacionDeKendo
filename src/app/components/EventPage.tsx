@@ -1,12 +1,5 @@
-import {
-  CalendarDays,
-  CalendarPlus,
-  Check,
-  Clock,
-  MapPin,
-  Share2,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CalendarDays, CalendarPlus, Clock, MapPin } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
 import { useLanguage } from "../config/i18n";
 import { getLocalizedEvent } from "../utils/localizedEvents";
@@ -32,6 +25,7 @@ import {
   getEventPhotoFromPath,
 } from "../utils/eventRoutes";
 import { MediaPageBanner } from "./ui/MediaPageBanner";
+import { ShareButton } from "./ui/ShareButton";
 import { calendarBannerImage } from "../config/calendarBanner";
 import { HistoricalEventGallery } from "./HistoricalEventGallery";
 import { useHydratedNow } from "../hooks/useHydratedNow";
@@ -42,27 +36,11 @@ const MIN_SIDE_THUMBNAIL_HEIGHT = 96;
 
 const eventNavigationLinkClass = `control-navigation inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-2 font-bold hover:border-site-action hover:bg-site-action hover:text-site-on-dark hover:[&_svg]:text-site-on-dark aria-[current=page]:hover:bg-site-surface aria-[current=page]:hover:text-site-action aria-[current=page]:hover:[&_svg]:text-site-action ${textButtonInteractionClass}`;
 
-async function shareEvent(title: string, url: string) {
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, url });
-      return "shared";
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return "cancelled";
-      }
-    }
-  }
-  await navigator.clipboard.writeText(url);
-  return "copied";
-}
-
 export function EventPage() {
   const { language, copy } = useLanguage();
   const location = useLocation();
   const sourceEvent = findEventByPathname(location.pathname);
   const selectedPhoto = getEventPhotoFromPath(location.pathname);
-  const [copied, setCopied] = useState(false);
   const now = useHydratedNow();
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -156,15 +134,6 @@ export function EventPage() {
     : undefined;
   const canonicalPath = getEventPath(event, language, now);
   const eventTitle = event.title;
-
-  async function handleShare() {
-    const shareUrl = new URL(canonicalPath, window.location.origin);
-    const result = await shareEvent(eventTitle, shareUrl.toString());
-    if (result === "copied") {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    }
-  }
 
   return (
     <section
@@ -330,18 +299,11 @@ export function EventPage() {
                     </>
                   ) : null}
                   {!isPast ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleShare()}
-                      className={`${eventNavigationLinkClass} border-site-action bg-site-surface text-site-action ${focusRingClass}`}
-                    >
-                      {copied ? (
-                        <Check className="mr-2 size-4" aria-hidden="true" />
-                      ) : (
-                        <Share2 className="mr-2 size-4" aria-hidden="true" />
-                      )}
-                      {copied ? copy.common.linkCopied : copy.common.shareEvent}
-                    </button>
+                    <ShareButton
+                      path={canonicalPath}
+                      title={eventTitle}
+                      buttonClassName={`${eventNavigationLinkClass} cursor-pointer border-site-action bg-site-surface text-site-action ${focusRingClass}`}
+                    />
                   ) : null}
                   {!isPast ? (
                     <Link
