@@ -141,10 +141,10 @@ export const COPY = {
       loading: "Cargando contenido…",
     },
     home: {
-      title: "Federación de Asociaciones de Kendo",
-      lead: "Una comunidad que aprende, entrena y crece unida a través del kendo en Costa Rica.",
+      title: "Federación de Asociaciones de Kendo en Costa Rica",
+      lead: "Promovemos el kendo en Costa Rica a través de torneos e intercambios culturales.",
       description:
-        "Encuentra los contactos de nuestros dojos afiliados, los horarios y consulta los próximos eventos de kendo.",
+        "Consulta los horarios de nuestros dojos afiliados, contacta con ellos o explora nuestros eventos de kendo.",
       dojos: "Encuentra un dojo",
       events: "Calendario de Eventos",
       upcoming: "Calendario de Próximos Eventos",
@@ -308,9 +308,10 @@ export const COPY = {
       loading: "Loading content…",
     },
     home: {
-      title: "Federation of Kendo Associations",
-      lead: "A community that learns, trains, and grows together through kendo in Costa Rica.",
-      description: "Find an affiliated dojo or view our upcoming events.",
+      title: "Federation of Kendo Associations in Costa Rica",
+      lead: "We promote kendo in Costa Rica through tournaments and cultural exchanges.",
+      description:
+        "Check schedules for our affiliated dojos, get in touch with them, or explore our kendo events.",
       dojos: "Find a dojo",
       events: "Upcoming Events Calendar",
       upcoming: "Upcoming Events Calendar",

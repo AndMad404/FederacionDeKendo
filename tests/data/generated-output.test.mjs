@@ -121,12 +121,12 @@ test("generates localized, unique, indexable SEO output for every event route", 
 
   await t.test("static route titles remain approved", () => {
     const expectedStaticTitles = new Map([
-      ["/", "Federación de Asociaciones de Kendo en Costa Rica"],
+      ["/", "Federación de Kendo en Costa Rica"],
       ["/eventos/", "Eventos de Kendo en Costa Rica"],
       ["/galeria/", "Galería de Kendo | Costa Rica"],
       ["/afiliados/", "Dojos de Kendo en Costa Rica"],
       ["/eventos/pasados/", "Eventos pasados de Kendo | Costa Rica"],
-      ["/en/", "Federation of Kendo Associations | Costa Rica"],
+      ["/en/", "Kendo Federation in Costa Rica"],
       ["/en/gallery/", "Kendo Gallery | Costa Rica"],
       ["/en/affiliates/", "Kendo Dojos in Costa Rica"],
     ]);
@@ -139,16 +139,37 @@ test("generates localized, unique, indexable SEO output for every event route", 
 
   await t.test("selected event titles remain approved", () => {
     const expectedEventTitles = new Map([
-      ["1er-examen-2026:es", "1er Examen 2026 — 2 may 2026 | Costa Rica"],
-      ["2do-examen-2026:es", "2do Examen 2026 — 8 ago 2026 | Costa Rica"],
+      [
+        "1er-examen-2026:es",
+        "1er Examen 2 Mayo 2026 | Federación de Kendo en Costa Rica",
+      ],
+      [
+        "2do-examen-2026:es",
+        "2do Examen 8 Agosto 2026 | Federación de Kendo en Costa Rica",
+      ],
       [
         "gasshuku-monteverde:es",
-        "Gasshuku Monteverde — 12 sept 2026 | Costa Rica",
+        "Gasshuku Monteverde 12 Septiembre 2026 | Federación de Kendo en Costa Rica",
       ],
-      ["3er-torneo:es", "3er Torneo 2026 — 22 ago 2026"],
+      [
+        "3er-torneo:es",
+        "3er Torneo 22 Agosto 2026 | Federación de Kendo en Costa Rica",
+      ],
+      [
+        "3er-torneo:en",
+        "3rd Tournament August 22, 2026 | Kendo Federation in Costa Rica",
+      ],
+      [
+        "seminario-noviembre-2026:es",
+        "Seminario 28 Noviembre 2026 | Federación de Kendo en Costa Rica",
+      ],
+      [
+        "panama-5ta-copa-shogun-torneo-por-equipos-y-seminario:es",
+        "Copa Shogun — Panamá 20 Noviembre 2026 | Federación de Kendo en Costa Rica",
+      ],
       [
         "clak-seminario-instructores-chile:es",
-        "CLAK Seminario Instructores CHILE — 29 may 2026",
+        "CLAK Seminario Instructores CHILE 29 Mayo 2026 | Federación de Kendo en Costa Rica",
       ],
     ]);
 
@@ -175,6 +196,38 @@ test("generates localized, unique, indexable SEO output for every event route", 
       ["/eventos/pasados/"],
     );
   });
+});
+
+test("shares one event date and matching social titles and image alts", async () => {
+  const events = new Map(CALENDAR_EVENTS.map((event) => [event.id, event]));
+  const routes = getRouteManifest({ includeEventPhotos: true });
+  for (const route of routes.filter(({ eventId }) => eventId)) {
+    const { path, eventId, language } = route;
+    const event = events.get(eventId);
+    const seo = getRouteSeoPayload(route);
+    const year = event.date.slice(0, 4);
+    const countYear = (value) =>
+      value.split(/[^\p{L}\p{N}]+/u).filter((word) => word === year).length;
+    assert.equal(countYear(seo.title), 1, path);
+    const homePath = language === "en" ? "/en/" : "/";
+    assert.ok(seo.title.endsWith(" | " + seoData.routes[homePath].title), path);
+    if (route.socialImage) {
+      assert.equal(countYear(seo.image.alt), 1, path);
+      assert.ok(seo.image.alt.endsWith(seo.title.split(" | ")[0]), path);
+    }
+
+    const html = await readDist(path.slice(1) + "index.html");
+    assert.equal(
+      html.match(/name="twitter:title" content="([^"]+)"/)?.[1],
+      html.match(/property="og:title" content="([^"]+)"/)?.[1],
+      path,
+    );
+    assert.equal(
+      html.match(/name="twitter:image:alt" content="([^"]+)"/)?.[1],
+      html.match(/property="og:image:alt" content="([^"]+)"/)?.[1],
+      path,
+    );
+  }
 });
 
 test("includes the configured Facebook App ID exactly once in shared pages", async () => {

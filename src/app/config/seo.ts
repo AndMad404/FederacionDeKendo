@@ -206,6 +206,10 @@ const DEFAULT_SOCIAL_IMAGE_WIDTH = DATA.defaultImageWidth;
 const DEFAULT_SOCIAL_IMAGE_HEIGHT = DATA.defaultImageHeight;
 const AUTHOR = DATA.author;
 const ROUTE_META = DATA.routes;
+const HOME_TITLES: Record<Language, string> = {
+  es: ROUTE_META["/"].title,
+  en: ROUTE_META["/en/"].title,
+};
 const CALENDAR_META: Record<Language, RouteMeta> = {
   es: ROUTE_META[EVENT_PATHS.es.current],
   en: {
@@ -242,8 +246,6 @@ function normalizeDescription(text: string) {
     .trim();
 }
 
-const EXPLICIT_FOREIGN_COUNTRY_PATTERN =
-  /\b(?:alemania|argentina|australia|belice|belize|bolivia|brasil|brazil|canada|chile|china|colombia|corea|cuba|dominican republic|ecuador|el salvador|espana|estados unidos|francia|germany|guatemala|honduras|italia|italy|japan|japon|korea|mexico|nicaragua|panama|paraguay|peru|portugal|puerto rico|reino unido|republica dominicana|spain|taiwan|united kingdom|united states|uruguay|venezuela)\b/u;
 const EVENT_ADDRESS_COUNTRY_RULES = [
   { code: "PA", pattern: /\bpanama\b/u },
   { code: "CL", pattern: /\bchile\b/u },
@@ -269,33 +271,6 @@ export function getEventAddressCountry(event: {
   );
 }
 
-interface EventSeoTitleInput {
-  event: (typeof CALENDAR_EVENTS)[number];
-  localizedEvent: (typeof CALENDAR_EVENTS)[number];
-  language: Language;
-}
-
-function hasExplicitInternationalLocation({
-  event,
-  localizedEvent,
-}: Pick<EventSeoTitleInput, "event" | "localizedEvent">) {
-  const locationEvidence = [
-    event.title,
-    localizedEvent.title,
-    event.location,
-    localizedEvent.location,
-    event.summary,
-    localizedEvent.summary,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("en-US");
-
-  return EXPLICIT_FOREIGN_COUNTRY_PATTERN.test(locationEvidence);
-}
-
 function improveGenericEventTitle(title: string, language: Language) {
   if (language === "en") {
     if (/^Examination$/iu.test(title)) return "Kendo Examination";
@@ -314,26 +289,52 @@ function improveGenericEventTitle(title: string, language: Language) {
   );
 }
 
-function buildEventSeoTitle({
-  event,
-  localizedEvent,
-  language,
-}: EventSeoTitleInput) {
-  const title = improveGenericEventTitle(
-    normalizeDescription(localizedEvent.title),
-    language,
-  );
-  const date = new Intl.DateTimeFormat(language === "en" ? "en-US" : "es-CR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
+function buildEventSeoLabel(
+  event: Pick<(typeof CALENDAR_EVENTS)[number], "title" | "date">,
+  language: Language,
+) {
+  const [year, , isoDay] = event.date.split("-");
+  const day = Number(isoDay);
+  const date = new Date(event.date + "T00:00:00Z");
+  const locale = language === "en" ? "en-US" : "es-CR";
+  const month = new Intl.DateTimeFormat(locale, {
+    month: "long",
     timeZone: "UTC",
-  }).format(new Date(`${event.date}T00:00:00Z`));
-  const isLocalExamOrSeminar =
-    (event.eventType === "examen" || event.eventType === "seminario") &&
-    !hasExplicitInternationalLocation({ event, localizedEvent });
-
-  return `${title} — ${date}${isLocalExamOrSeminar ? " | Costa Rica" : ""}`;
+  }).format(date);
+  const shortMonth = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(date)
+    .replace(/\.$/u, "");
+  const monthPattern = "(?:" + month + "|" + shortMonth + ")\\.?";
+  const localizedDate =
+    language === "en"
+      ? monthPattern + "(?:\\s+0?" + day + ",?)?\\s+" + year
+      : "(?:0?" +
+        day +
+        "\\s+(?:de\\s+)?)?" +
+        monthPattern +
+        "\\s+(?:de\\s+)?" +
+        year;
+  const duplicateDate = new RegExp(
+    "(?<![\\p{L}\\p{N}-])(?:" +
+      [event.date, localizedDate, year].join("|") +
+      ")(?![\\p{L}\\p{N}-])",
+    "giu",
+  );
+  const eventName = normalizeDescription(
+    improveGenericEventTitle(normalizeDescription(event.title), language)
+      .replace(duplicateDate, " ")
+      .replace(/\(\s*\)|\[\s*\]/gu, " "),
+  ).replace(/^[—–:|]\s*|\s*[—–:|]$/gu, "");
+  const displayMonth =
+    month.charAt(0).toLocaleUpperCase(locale) + month.slice(1);
+  const displayDate =
+    language === "en"
+      ? displayMonth + " " + day + ", " + year
+      : day + " " + displayMonth + " " + year;
+  return [eventName, displayDate].filter(Boolean).join(" ");
 }
 
 function ensureTerminalPunctuation(text: string) {
@@ -618,6 +619,7 @@ export function getEventRedirects() {
 function createEventRouteMeta(
   event: (typeof CALENDAR_EVENTS)[number],
   language: Language,
+  selectedImage?: EventPhoto,
 ): RouteMeta {
   const english = language === "en";
   const localizedEvent = getLocalizedEvent(event, language);
@@ -627,10 +629,22 @@ function createEventRouteMeta(
   const calendarMeta = CALENDAR_META[language];
   const gallery = EVENT_GALLERIES[event.id];
   const cover =
+    selectedImage ??
     gallery?.images.find((image) => image.kind === "flyer") ??
     (gallery?.posterSource
       ? gallery.images[0]
       : (gallery?.thumbnail ?? gallery?.images[0]));
+  const isFlyer =
+    cover?.kind === "flyer" ||
+    Boolean(gallery?.posterSource && !gallery.driveOrdered);
+  const imageLabel = english
+    ? isFlyer
+      ? "Official flyer for"
+      : "Photograph of"
+    : isFlyer
+      ? "Afiche oficial de"
+      : "Fotografía de";
+  const eventLabel = buildEventSeoLabel(localizedEvent, language);
   const englishAlternate = hasDistinctEventTranslation(event);
   return {
     path: getEventPath(event, language),
@@ -643,14 +657,14 @@ function createEventRouteMeta(
         : undefined,
     component: "event",
     eventId: event.id,
-    title: buildEventSeoTitle({ event, localizedEvent, language }),
+    title: eventLabel + " | " + HOME_TITLES[language],
     description: buildEventMetaDescription({
       event,
       localizedEvent,
       language,
     }),
     socialImage: cover
-      ? getEventSocialImage(event.id, cover.shareId, cover)
+      ? getEventSocialImage(event.id, cover, imageLabel + " " + eventLabel)
       : undefined,
     image: calendarMeta.image,
     imageAlt: calendarMeta.imageAlt,
@@ -668,15 +682,11 @@ type EventPhoto = NonNullable<
   ReturnType<typeof getEventPhotoFromPath>
 >["image"];
 
-function getEventSocialImage(
-  eventId: string,
-  shareId: string,
-  image: EventPhoto,
-) {
+function getEventSocialImage(eventId: string, image: EventPhoto, alt: string) {
   return {
     source: image.src,
-    url: getEventPhotoImageUrl(eventId, shareId),
-    alt: image.alt,
+    url: getEventPhotoImageUrl(eventId, image.shareId),
+    alt,
     width: image.width,
     height: image.height,
   };
@@ -688,14 +698,13 @@ function createEventPhotoRouteMeta(
   shareId: string,
   image: EventPhoto,
 ): RouteMeta {
-  const meta = createEventRouteMeta(event, language);
+  const meta = createEventRouteMeta(event, language, image);
   return {
     ...meta,
     path: getEventPhotoPath(event.id, shareId, language),
     alternatePath: hasDistinctEventTranslation(event)
       ? getEventPhotoPath(event.id, shareId, language === "es" ? "en" : "es")
       : undefined,
-    socialImage: getEventSocialImage(event.id, shareId, image),
     noindex: true,
   };
 }
