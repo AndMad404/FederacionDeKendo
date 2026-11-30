@@ -38,6 +38,8 @@ import { useHydratedNow } from "../hooks/useHydratedNow";
 import { EventSummary } from "./EventSummary";
 import { EVENT_GALLERIES } from "../data/eventGalleries";
 
+const MIN_SIDE_THUMBNAIL_HEIGHT = 96;
+
 const eventNavigationLinkClass = `control-navigation inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-2 font-bold hover:border-site-action hover:bg-site-action hover:text-site-on-dark hover:[&_svg]:text-site-on-dark aria-[current=page]:hover:bg-site-surface aria-[current=page]:hover:text-site-action aria-[current=page]:hover:[&_svg]:text-site-action ${textButtonInteractionClass}`;
 
 async function shareEvent(title: string, url: string) {
@@ -70,6 +72,7 @@ export function EventPage() {
     const article = content?.querySelector("article");
     const actions = article?.querySelector("aside");
     const gallery = content?.querySelector("figure")?.parentElement;
+    const thumbnails = gallery?.querySelector("[data-event-thumbnails]");
     const footer = document.querySelector("footer");
     if (
       !content ||
@@ -96,14 +99,38 @@ export function EventPage() {
       const articleBox = article.getBoundingClientRect();
       const actionsBox = actions.getBoundingClientRect();
       const galleryHeight = Math.max(articleBox.height, availableHeight);
-      content.style.setProperty("--event-poster-height", `${galleryHeight}px`);
+      const hasTwoColumns =
+        getComputedStyle(content).gridTemplateColumns.split(" ").length > 1;
+      const thumbnailTop = articleBox.height + galleryRowGap;
+      const sideSpace = availableHeight - thumbnailTop;
+      const thumbnailsOnSide =
+        Boolean(thumbnails) &&
+        hasTwoColumns &&
+        sideSpace >= MIN_SIDE_THUMBNAIL_HEIGHT;
+      const thumbnailHeight = thumbnailsOnSide
+        ? Math.min(
+            sideSpace,
+            Math.max(MIN_SIDE_THUMBNAIL_HEIGHT, actionsBox.height),
+          )
+        : actionsBox.height;
+      const heightBelowPhoto = thumbnailsOnSide
+        ? 0
+        : thumbnailHeight + galleryRowGap;
+
+      content.dataset.thumbnailsPlacement = thumbnailsOnSide ? "side" : "below";
+      content.style.setProperty("--event-thumbnail-top", `${thumbnailTop}px`);
       content.style.setProperty(
-        "--event-featured-height",
-        `${Math.max(1, galleryHeight - actionsBox.height - galleryRowGap)}px`,
+        "--event-thumbnail-width",
+        `${articleBox.width}px`,
       );
       content.style.setProperty(
         "--event-thumbnail-height",
-        `${actionsBox.height}px`,
+        `${thumbnailHeight}px`,
+      );
+      content.style.setProperty("--event-poster-height", `${galleryHeight}px`);
+      content.style.setProperty(
+        "--event-featured-height",
+        `${Math.max(1, galleryHeight - heightBelowPhoto)}px`,
       );
     };
     measure();
@@ -161,7 +188,7 @@ export function EventPage() {
       >
         <div
           ref={contentRef}
-          className={`mx-auto grid w-full items-start gap-3 land-sm:gap-2 ${hasGallery ? "xl:grid-cols-2 xl:gap-8" : "max-w-5xl"}`}
+          className={`group/event-layout relative mx-auto grid w-full items-start gap-3 land-sm:gap-2 ${hasGallery ? "event-columns:grid-cols-2 event-columns:gap-8" : "max-w-5xl"}`}
         >
           <article
             className={`grid min-w-0 gap-3 px-5 py-3 md:px-5 md:py-3 land-sm:gap-2 land-sm:p-3 ${panelSurfaceClass}`}

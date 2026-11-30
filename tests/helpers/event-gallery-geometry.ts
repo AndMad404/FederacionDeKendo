@@ -19,6 +19,8 @@ export async function expectEventGalleryAlignment(page: Page) {
       gallery: gallery?.getBoundingClientRect(),
       figure: figure?.getBoundingClientRect(),
       strip: strip?.getBoundingClientRect(),
+      thumbnailsOnSide:
+        article.parentElement?.dataset.thumbnailsPlacement === "side",
       stripOverflows: strip ? strip.scrollWidth > strip.clientWidth + 1 : false,
       thumbnails: thumbnails.map((element) => element.getBoundingClientRect()),
       isPoster:
@@ -76,16 +78,24 @@ export async function expectEventGalleryAlignment(page: Page) {
   );
   if (!strip) return;
 
-  expect(strip.top, "Thumbnails stay below the featured image").toBeGreaterThan(
-    figure.bottom,
-  );
+  const thumbnailColumn = layout.thumbnailsOnSide ? article : figure;
   expect(
-    Math.abs(strip.left - figure.left),
-    "Thumbnail strip aligns with the image's left edge",
+    strip.top,
+    "Thumbnails stay below the content in their column",
+  ).toBeGreaterThan(thumbnailColumn.bottom);
+  if (layout.thumbnailsOnSide) {
+    expect(layout.desktop).toBe(true);
+    expect(strip.bottom).toBeLessThanOrEqual(
+      figure.bottom + ALIGNMENT_TOLERANCE,
+    );
+  }
+  expect(
+    Math.abs(strip.left - thumbnailColumn.left),
+    "Thumbnail strip aligns with its column's left edge",
   ).toBeLessThanOrEqual(ALIGNMENT_TOLERANCE);
   expect(
-    Math.abs(strip.right - figure.right),
-    "Thumbnail strip aligns with the image's right edge",
+    Math.abs(strip.right - thumbnailColumn.right),
+    "Thumbnail strip aligns with its column's right edge",
   ).toBeLessThanOrEqual(ALIGNMENT_TOLERANCE);
   // Only contained rows should be centered. An overflowing row moves when
   // navigating, while its viewport stays aligned with the featured image.

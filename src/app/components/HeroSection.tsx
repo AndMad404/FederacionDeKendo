@@ -49,7 +49,7 @@ function HeroBanner() {
             density="flush"
             decoration="none"
             casing="normal"
-            className="mx-auto max-w-xl text-3xl sm:text-4xl md:max-w-none md:-translate-y-3 page-fit:-translate-y-2 land-sm:max-md:mx-0 land-sm:max-md:text-left"
+            className="mx-auto max-w-xl text-3xl text-balance sm:text-4xl md:max-w-none md:-translate-y-3 page-fit:-translate-y-9 land-sm:max-md:mx-0 land-sm:max-md:text-left"
             allowWrap
           >
             {copy.home.title}

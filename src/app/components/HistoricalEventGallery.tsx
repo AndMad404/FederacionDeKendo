@@ -17,7 +17,7 @@ const Lightbox = lazy(() =>
 );
 
 const FEATURED_IMAGE_SIZES =
-  "(min-width: 1280px) calc((100vw - 84px) / 2), (min-width: 640px) calc(100vw - 52px), 100vw";
+  "(min-width: 1280px) calc((100vw - 84px) / 2), (min-width: 1024px) and (min-height: 641px) and (orientation: landscape) calc((100vw - 84px) / 2), (min-width: 640px) calc(100vw - 52px), 100vw";
 
 interface HistoricalEventGalleryProps {
   eventId: string;
@@ -130,10 +130,10 @@ export function HistoricalEventGallery({
   return (
     <section
       aria-label={`${flyerOnly ? labels.officialImage : labels.eventPhotos} ${eventTitle}`}
-      className={`-mx-3 grid min-w-0 w-[calc(100%_+_1.5rem)] content-start gap-2.5 sm:mx-0 sm:w-full xl:[&_[role=group]]:h-[var(--event-thumbnail-height)] ${!flyerOnly && images.length === 1 ? "xl:self-stretch" : ""} ${images.length > 6 ? "sm:[&_[role=group]]:justify-start" : ""}`}
+      className={`-mx-3 grid min-w-0 w-[calc(100%_+_1.5rem)] content-start gap-2.5 sm:mx-0 sm:w-full event-columns:[&_[role=group]]:h-(--event-thumbnail-height) ${!flyerOnly && images.length === 1 ? "event-columns:self-stretch" : ""} ${images.length > 6 ? "sm:[&_[role=group]]:justify-start" : ""}`}
     >
       <figure
-        className={`group relative cursor-pointer overflow-hidden rounded-xl bg-white ${flyerOnly ? "h-[min(75svh,48rem)] xl:h-[var(--event-poster-height)]" : images.length === 1 ? "aspect-video xl:aspect-auto xl:h-[var(--event-poster-height)]" : "aspect-video xl:aspect-auto xl:h-[var(--event-featured-height)]"}`}
+        className={`group relative cursor-pointer overflow-hidden rounded-xl bg-white ${flyerOnly ? "h-[min(75svh,48rem)] event-columns:h-(--event-poster-height)" : images.length === 1 ? "aspect-video event-columns:aspect-auto event-columns:h-(--event-poster-height)" : "aspect-video event-columns:aspect-auto event-columns:h-(--event-featured-height)"}`}
       >
         <picture>
           <img
@@ -198,13 +198,18 @@ export function HistoricalEventGallery({
         </div>
       </figure>
       {images.length > 1 ? (
-        <GalleryThumbnails
-          images={images}
-          activeIndex={index}
-          ariaLabel={labels.selectImage}
-          centerWhenContained
-          onSelect={goTo}
-        />
+        <div
+          data-event-thumbnails
+          className="min-w-0 group-data-[thumbnails-placement=side]/event-layout:absolute group-data-[thumbnails-placement=side]/event-layout:start-0 group-data-[thumbnails-placement=side]/event-layout:top-(--event-thumbnail-top) group-data-[thumbnails-placement=side]/event-layout:w-(--event-thumbnail-width)"
+        >
+          <GalleryThumbnails
+            images={images}
+            activeIndex={index}
+            ariaLabel={labels.selectImage}
+            centerWhenContained
+            onSelect={goTo}
+          />
+        </div>
       ) : null}
       {lightboxImage ? (
         <Suspense fallback={null}>

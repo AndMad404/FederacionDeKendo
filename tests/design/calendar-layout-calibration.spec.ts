@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import calibration from "../fixtures/calendar-layout-calibration.json" with { type: "json" };
+import { getGeneratedEventPath } from "../helpers/generated-pages";
+import { preparePage } from "../helpers/prepare-page";
 import { recordCalendarLayout } from "../helpers/calendar-layout";
 import { measureCalendarBlocks } from "../helpers/calendar-block-measurements";
 import {
@@ -7,6 +9,42 @@ import {
   expectShortEventFitsViewport,
 } from "../helpers/event-gallery-geometry";
 import { APPROVED_VIEWPORTS } from "./design-contract";
+
+test("short event thumbnails fill the left column and stay selected when rotating", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await preparePage(page, getGeneratedEventPath("3er-examen-2026"));
+  const strip = page.getByRole("group", { name: "Seleccionar fotografía" });
+  const layout = page.locator("[data-thumbnails-placement]");
+  await expect(layout).toHaveAttribute("data-thumbnails-placement", "side");
+  await expectEventGalleryAlignment(page);
+
+  const thumbnail = strip.getByRole("button").nth(1);
+  await thumbnail.click();
+  await expect(thumbnail).toHaveAttribute("aria-current", "true");
+
+  await page.setViewportSize({ width: 1194, height: 834 });
+  await expect(layout).toHaveAttribute("data-thumbnails-placement", "side");
+  await expectEventGalleryAlignment(page);
+
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await expect(layout).toHaveAttribute("data-thumbnails-placement", "below");
+  await expect(thumbnail).toHaveAttribute("aria-current", "true");
+  await expectEventGalleryAlignment(page);
+});
+
+test("long event descriptions keep thumbnails under the featured photo", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await preparePage(page, getGeneratedEventPath("gasshuku-monteverde"));
+  await expect(page.locator("[data-thumbnails-placement]")).toHaveAttribute(
+    "data-thumbnails-placement",
+    "below",
+  );
+  await expectEventGalleryAlignment(page);
+});
 
 for (const viewport of APPROVED_VIEWPORTS) {
   test(`dense-page geometry calibration at ${viewport.name}`, async ({
