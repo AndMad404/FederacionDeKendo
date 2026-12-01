@@ -21,6 +21,27 @@ import {
   getPastEvents,
 } from "../../src/app/utils/eventRoutes.ts";
 
+test("both home pages deliver critical styles and defer the full sheet", async () => {
+  for (const path of ["index.html", "en/index.html"]) {
+    const html = await readDist(path);
+    const critical = html.match(
+      /<style data-home-critical-css>([\s\S]*?)<\/style>/,
+    )?.[1];
+    const fullPath = html.match(
+      /<link rel="stylesheet" media="print" data-home-styles[^>]*href="([^"]+)"/,
+    )?.[1];
+
+    assert.ok(critical, path);
+    assert.ok(fullPath, path);
+    assert.match(html, /<script defer src="\/home-styles\.js"><\/script>/);
+    assert.ok(html.includes('href="' + fullPath + '"></noscript>'));
+    assert.ok(
+      critical.trim().length < (await readDist(fullPath.slice(1))).length,
+    );
+    assert.match(critical, /\.text-balance\b/);
+  }
+});
+
 test("renders complete and incomplete historical event headings", async () => {
   for (const [path, title] of [
     ["eventos/pasados/1er-examen-2026/index.html", "1er Examen 2026"],

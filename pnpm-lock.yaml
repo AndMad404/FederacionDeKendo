@@ -57,6 +57,9 @@ importers:
       globals:
         specifier: ^17.13.0
         version: 17.13.0
+      postcss:
+        specifier: ^8.5.15
+        version: 8.5.15
       prettier:
         specifier: 3.9.6
         version: 3.9.6
