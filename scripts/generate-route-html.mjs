@@ -17,10 +17,12 @@ import {
   generateLlmsTxt,
   generateRobotsTxt,
 } from "./generate-crawler-files.mjs";
+import { createHomeStyleRenderer } from "./home-critical-css.mjs";
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, "dist");
 const baseHtml = await readFile(path.join(DIST_DIR, "index.html"), "utf8");
+const renderHomeStyles = await createHomeStyleRenderer(baseHtml, DIST_DIR);
 const prerenderedAt = new Date().toISOString();
 
 function escapeAttribute(value) {
@@ -118,6 +120,10 @@ function renderRouteHtml(route) {
     /(<title>[\s\S]*?<\/title>)/i,
     `$1\n${managedHead(route)}`,
   );
+
+  if (route.component === "home") {
+    html = renderHomeStyles(html, bodyHtml);
+  }
 
   return html.replace(
     "</head>",
