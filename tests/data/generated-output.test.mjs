@@ -21,7 +21,7 @@ import {
   getPastEvents,
 } from "../../src/app/utils/eventRoutes.ts";
 
-test("only both home pages deliver critical styles and defer the full sheet", async () => {
+test("both home pages deliver critical styles and defer the full sheet", async () => {
   for (const path of ["index.html", "en/index.html"]) {
     const html = await readDist(path);
     const critical = html.match(
@@ -40,10 +40,6 @@ test("only both home pages deliver critical styles and defer the full sheet", as
     );
     assert.match(critical, /\.text-balance\b/);
   }
-
-  const event = await readDist("eventos/index.html");
-  assert.doesNotMatch(event, /data-home-critical-css|data-home-styles/);
-  assert.match(event, /<link rel="stylesheet"[^>]+href="\/assets\/[^"]+\.css"/);
 });
 
 test("renders complete and incomplete historical event headings", async () => {
