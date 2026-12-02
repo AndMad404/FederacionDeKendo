@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getExpectedEventZoneName } from "../helpers/generated-output-fixtures.mjs";
+import {
+  parseGoogleMapsUrl,
+  startsWithPlusCode,
+} from "../../src/app/utils/googleMapsLocation.ts";
 
 import {
   CALENDAR_EVENTS,
@@ -30,7 +34,7 @@ function getExpectedStructuredEndDate(event) {
   return event.startTime ? undefined : event.date;
 }
 
-test("publishes Event JSON-LD only for federation events with a known physical location", () => {
+test("publishes Event JSON-LD for events with a known location and organizer", () => {
   const eventRoutes = getRouteManifest().filter(
     (route) => route.component === "event",
   );
@@ -39,7 +43,8 @@ test("publishes Event JSON-LD only for federation events with a known physical l
     const event = CALENDAR_EVENTS.find(
       (candidate) => candidate.id === route.eventId,
     );
-    const graph = getRouteSeoPayload(route).structuredData?.["@graph"];
+    const seo = getRouteSeoPayload(route);
+    const graph = seo.structuredData?.["@graph"];
     const structuredEvent = Array.isArray(graph)
       ? graph.find((entity) => entity?.["@type"] === "Event")
       : undefined;
@@ -50,7 +55,13 @@ test("publishes Event JSON-LD only for federation events with a known physical l
       event.external === true ||
       /(?:^|\s)#EventoExterno\b/iu.test(event?.summary ?? "");
 
-    if (!event.location?.trim() || external) {
+    const externalOrganizer = event.organizer?.trim();
+    if (
+      !event.location?.trim() ||
+      parseGoogleMapsUrl(event.location) ||
+      startsWithPlusCode(event.location) ||
+      (external && (!externalOrganizer || externalOrganizer.includes("@")))
+    ) {
       assert.equal(
         structuredEvent,
         undefined,
@@ -60,6 +71,21 @@ test("publishes Event JSON-LD only for federation events with a known physical l
     }
 
     assert.ok(structuredEvent, `${route.path}: Event JSON-LD is missing`);
+    const federation = graph.find(
+      (entity) => entity?.["@type"] === "SportsOrganization",
+    );
+    assert.ok(
+      federation?.["@id"],
+      `${route.path}: Federation entity is missing`,
+    );
+    assert.equal(federation.name, seo.siteName);
+    assert.deepEqual(
+      structuredEvent.organizer,
+      external
+        ? { "@type": "Organization", name: externalOrganizer }
+        : { "@id": federation["@id"] },
+      `${route.path}: organizer must match the event origin`,
+    );
     assert.equal(structuredEvent.location?.["@type"], "Place");
     assert.equal(
       structuredEvent.location?.address?.streetAddress,
@@ -88,7 +114,7 @@ test("publishes Event JSON-LD only for federation events with a known physical l
       ],
       `${route.path}: Event image must match the visible calendar banner`,
     );
-    for (const field of ["organizer", "performer", "offers"]) {
+    for (const field of ["performer", "offers"]) {
       assert.equal(
         Object.hasOwn(structuredEvent, field),
         false,
@@ -98,7 +124,7 @@ test("publishes Event JSON-LD only for federation events with a known physical l
   }
 });
 
-test("the manual Panamericano announcement does not acquire federation organizer metadata when its description changes", () => {
+test("the manual Panamericano announcement requires an explicit public organizer", (t) => {
   const event = CALENDAR_EVENTS.find(
     (candidate) => candidate.id === "clak-1er-panamericano-brasil",
   );
@@ -109,11 +135,25 @@ test("the manual Panamericano announcement does not acquire federation organizer
     (candidate) => candidate.eventId === event.id,
   );
   assert.ok(route);
-  const graph = getRouteSeoPayload(route).structuredData?.["@graph"] ?? [];
-  assert.equal(
-    graph.some((entity) => entity?.["@type"] === "Event"),
-    false,
-  );
+  const getStructuredEvent = () =>
+    getRouteSeoPayload(route).structuredData?.["@graph"]?.find(
+      (entity) => entity?.["@type"] === "Event",
+    );
+  const originalOrganizer = event.organizer;
+  t.after(() => {
+    if (originalOrganizer === undefined) delete event.organizer;
+    else event.organizer = originalOrganizer;
+  });
+
+  event.organizer = undefined;
+  assert.equal(getStructuredEvent(), undefined);
+  event.organizer = "calendar@example.test";
+  assert.equal(getStructuredEvent(), undefined);
+  event.organizer = "Organización anfitriona";
+  assert.deepEqual(getStructuredEvent()?.organizer, {
+    "@type": "Organization",
+    name: "Organización anfitriona",
+  });
 });
 
 test("publishes the correct address country for regional events", () => {
