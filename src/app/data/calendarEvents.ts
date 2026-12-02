@@ -127,7 +127,6 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
     startTime: "13:00",
     endTime: "17:00",
     location: "https://maps.app.goo.gl/5WgonKdGr2CRT2s36?g_st=aw",
-    locationName: "Colegio Saint Joseph",
     summary: "IV Torneo de la Federación de Asociaciones de Kendo. FAK\nCategoría con Bogu y por Equipos",
     eventType: "torneo",
     timeZone: "America/Costa_Rica"
