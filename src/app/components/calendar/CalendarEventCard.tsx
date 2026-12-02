@@ -35,7 +35,9 @@ export function CalendarEventCard({
   const locationUrl = event.location
     ? getLocationMapUrl(event.location)
     : undefined;
-  const locationName = getEventLocationName(event);
+  const locationName = event.location
+    ? getEventLocationName(event.location)
+    : undefined;
   const locationDescriptionId = `${event.id}-calendar-location`;
   const thumbnail = getEventThumbnail(event.id);
   const eventPath = getEventPath(event, language);
@@ -112,8 +114,7 @@ export function CalendarEventCard({
             />
             {copy.calendar.viewLocation}
             <span id={locationDescriptionId} className="sr-only">
-              {locationName && `${copy.common.place}: ${locationName}. `}
-              {copy.common.opensMaps}
+              {copy.common.place}: {locationName}. {copy.common.opensMaps}
             </span>
           </a>
         ) : (

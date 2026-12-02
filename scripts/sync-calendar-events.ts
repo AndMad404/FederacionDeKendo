@@ -16,7 +16,6 @@ import type {
   GalleryEvent,
 } from "./calendar-sync-types.ts";
 import type { CalendarEvent } from "../src/app/types";
-import { resolveCalendarMapLocations } from "./calendar-map-locations.ts";
 
 import { createHash } from "node:crypto";
 import {
@@ -1507,7 +1506,6 @@ function serializeCalendarEvent(event: RegistryEvent) {
       ["startTime", event.startTime],
       ["endTime", event.endTime],
       ["location", event.location],
-      ["locationName", event.locationName],
       ["summary", event.summary],
       ["external", event.external],
       ["eventType", event.eventType],
@@ -2076,7 +2074,6 @@ export async function synchronizeCalendar({
       registry = recordCalendarNotifications(registry, notificationReport);
     }
 
-    await resolveCalendarMapLocations(registry.events, previousRegistry.events);
     const calendarPublication = [
       await stageTextFile(
         registryPath,

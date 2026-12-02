@@ -161,8 +161,7 @@ export function EventPage() {
                           rel="noopener noreferrer"
                           className={`underline underline-offset-4 ${focusRingClass}`}
                         >
-                          {getEventLocationName(event) ||
-                            copy.calendar.viewLocation}
+                          {getEventLocationName(event.location)}
                           <span className="sr-only">
                             . {copy.common.opensMaps}
                           </span>

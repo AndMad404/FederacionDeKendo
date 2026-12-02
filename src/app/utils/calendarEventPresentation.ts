@@ -1,7 +1,6 @@
 import type { CalendarEvent } from "../types";
 import type { Language } from "../config/i18n";
 import { getEventInclusiveEndDate } from "./calendarEvents";
-import { parseGoogleMapsUrl, startsWithPlusCode } from "./googleMapsLocation";
 
 function formatCalendarDate(date: Date, language: Language) {
   return new Intl.DateTimeFormat(language === "es" ? "es-CR" : "en", {
@@ -79,7 +78,6 @@ export function formatEventTime(
 }
 
 export function getLocationMapUrl(location: string) {
-  if (parseGoogleMapsUrl(location)) return location.trim();
   const params = new URLSearchParams({ api: "1", query: location });
   return `https://www.google.com/maps/search/?${params.toString()}`;
 }
@@ -111,16 +109,6 @@ export function getGoogleCalendarUrl(event: CalendarEvent) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function getEventLocationName({
-  location,
-  locationName,
-}: CalendarEvent) {
-  if (
-    locationName ||
-    !location ||
-    parseGoogleMapsUrl(location) ||
-    startsWithPlusCode(location)
-  )
-    return locationName;
+export function getEventLocationName(location: string) {
   return location.split(",", 1)[0].trim();
 }

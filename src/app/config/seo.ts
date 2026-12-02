@@ -399,7 +399,11 @@ export function buildEventMetaDescription({
     ? "View the official event details."
     : "Consulta los detalles oficiales del evento.";
   const time = normalizeDescription(event.startTime ?? "") || undefined;
-  const venue = normalizeDescription(getEventLocationName(event) ?? "");
+  const location = event.location;
+  const venue =
+    location && !parseGoogleMapsUrl(location) && !startsWithPlusCode(location)
+      ? normalizeDescription(getEventLocationName(location))
+      : undefined;
 
   const buildBase = (includeTime: boolean, includeVenue: boolean) => {
     const optionalDetails = [
@@ -844,7 +848,7 @@ function getRouteStructuredData(meta: RouteMeta): StructuredData | null {
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         location: {
           "@type": "Place",
-          name: getEventLocationName(event),
+          name: getEventLocationName(location),
           address: {
             "@type": "PostalAddress",
             streetAddress: location,

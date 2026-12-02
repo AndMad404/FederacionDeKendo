@@ -37,7 +37,9 @@ export function UpcomingEventCard({ event, index }: UpcomingEventCardProps) {
   const locationUrl = event.location
     ? getLocationMapUrl(event.location)
     : undefined;
-  const locationName = getEventLocationName(event);
+  const locationName = event.location
+    ? getEventLocationName(event.location)
+    : undefined;
   const locationDescriptionId = `${event.id}-location-description`;
 
   return (
@@ -83,8 +85,7 @@ export function UpcomingEventCard({ event, index }: UpcomingEventCardProps) {
           />
           <span>{copy.calendar.viewLocation}</span>
           <span id={locationDescriptionId} className="sr-only">
-            {locationName && `${copy.common.place}: ${locationName}. `}
-            {copy.common.opensMaps}
+            {copy.common.place}: {locationName}. {copy.common.opensMaps}
           </span>
         </a>
       ) : (

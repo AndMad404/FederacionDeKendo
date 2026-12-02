@@ -25,24 +25,3 @@ export function parseGoogleMapsUrl(value: string) {
   )
     return url;
 }
-
-export function getGoogleMapsPlaceName(url: URL) {
-  const place = /^\/maps\/place\/([^/@]+)/.exec(url.pathname)?.[1];
-  if (!place) return undefined;
-  try {
-    const label = decodeURIComponent(
-      place
-        .replace(
-          /^([23456789CFGHJMPQRVWX]{2,8})\+(?=[23456789CFGHJMPQRVWX]{2,7}(?:\+|,|$))/iu,
-          "$1%2B",
-        )
-        .replace(/\+/g, " "),
-    ).trim();
-    const name = startsWithPlusCode(label)
-      ? label.replace(plusCodePrefix, "").split(",", 1)[0].trim()
-      : label;
-    return name || undefined;
-  } catch {
-    return undefined;
-  }
-}

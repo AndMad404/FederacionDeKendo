@@ -23,10 +23,6 @@ import {
   MAX_DRIVE_IMAGE_BYTES,
 } from "../../scripts/calendar-drive.ts";
 import { formatCalendarNotificationEmail } from "../../scripts/write-calendar-notification-email.mjs";
-import {
-  getEventLocationName,
-  getLocationMapUrl,
-} from "../../src/app/utils/calendarEventPresentation.ts";
 
 const driveQuotaFixture = {
   userUnitsPerMinute: 325_000,
@@ -65,31 +61,14 @@ async function runSynchronization({
   return { ...result, outputPath, registryPath };
 }
 
-test("publishes the Maps venue name and keeps sourceId private", async (t) => {
+test("keeps sourceId in the registry and out of the public event URL", async (t) => {
   const tempDirectory = await temporaryDirectory(t, "fak-calendar-");
-  const location = "https://maps.app.goo.gl/example?g_st=aw";
-  const code = "P27Q+MCM";
-  const venue = "Dojo de prueba";
-  const placeUrl = `https://www.google.com/maps/place/${encodeURIComponent(code)}`;
-  const fetch = t.mock.method(globalThis, "fetch", () =>
-    Response.redirect(
-      `${placeUrl}+${encodeURIComponent(venue)},+San+Jos%C3%A9/`,
-    ),
-  );
 
-  const input = {
+  const result = await runSynchronization({
     tempDirectory,
     name: "internal-identity",
-    events: [
-      { uid: "first@example.test", title: "Examen de kyu", location },
-      {
-        uid: "second@example.test",
-        title: "Torneo",
-        location: `${code}, San José`,
-      },
-    ],
-  };
-  const result = await runSynchronization(input);
+    events: [{ uid: "first@example.test", title: "Examen de kyu" }],
+  });
   const [event] = result.registry.events;
   const generatedOutput = await readFile(result.outputPath, "utf8");
 
@@ -98,13 +77,6 @@ test("publishes the Maps venue name and keeps sourceId private", async (t) => {
   assert.equal(event.slug.includes(event.sourceId.slice(0, 8)), false);
   assert.equal(generatedOutput.includes(event.sourceId), false);
   assert.match(generatedOutput, /id: "examen-de-kyu"/);
-  assert.ok(generatedOutput.includes(`locationName: ${JSON.stringify(venue)}`));
-  assert.equal(event.location, location);
-  assert.equal(getEventLocationName(event), venue);
-  assert.equal(getLocationMapUrl(location), location);
-  assert.equal(getEventLocationName(result.registry.events[1]), undefined);
-  await runSynchronization(input);
-  assert.equal(fetch.mock.callCount(), 1);
 });
 
 test("publishes Calendar after a Drive timeout and recovers the folder across a title change", async (t) => {
