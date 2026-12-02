@@ -1,18 +1,24 @@
 import { expect, type Page } from "@playwright/test";
+import { EVENT_GALLERY_CONTRACT } from "../../src/app/utils/eventGalleryContract";
 
 // Allow small rendering differences while catching visible misalignment.
-const ALIGNMENT_TOLERANCE = 4;
+export const ALIGNMENT_TOLERANCE = 4;
 
 export async function expectEventGalleryAlignment(page: Page) {
-  const layout = await page.evaluate(() => {
-    const article = document.querySelector("main article")!;
-    const figure = document.querySelector("main figure");
-    const gallery = figure?.closest("section");
-    const strip = gallery?.querySelector('[role="group"]');
+  const layout = await page.evaluate((contract) => {
+    const main = document.querySelector("main")!;
+    const byAttribute = (root: ParentNode | null | undefined, name: string) =>
+      root?.querySelector<HTMLElement>(`[${name}]`) ?? null;
+    const article = byAttribute(main, contract.article)!;
+    const gallery = byAttribute(main, contract.gallery);
+    const figure = gallery?.querySelector("figure");
+    const strip = byAttribute(gallery, contract.thumbnails)?.querySelector(
+      '[role="group"]',
+    );
     const thumbnails = [...(strip?.querySelectorAll("button") ?? [])];
     return {
       article: article.getBoundingClientRect(),
-      actions: article.querySelector("aside")!.getBoundingClientRect(),
+      actions: byAttribute(article, contract.actions)!.getBoundingClientRect(),
       description: article
         .querySelector("h2")!
         .parentElement!.getBoundingClientRect(),
@@ -20,7 +26,8 @@ export async function expectEventGalleryAlignment(page: Page) {
       figure: figure?.getBoundingClientRect(),
       strip: strip?.getBoundingClientRect(),
       thumbnailsOnSide:
-        article.parentElement?.dataset.thumbnailsPlacement === "side",
+        byAttribute(main, contract.layout)?.dataset[contract.placementKey] ===
+        "side",
       stripOverflows: strip ? strip.scrollWidth > strip.clientWidth + 1 : false,
       thumbnails: thumbnails.map((element) => element.getBoundingClientRect()),
       isPoster:
@@ -33,7 +40,7 @@ export async function expectEventGalleryAlignment(page: Page) {
           .length > 1,
       width: window.innerWidth,
     };
-  });
+  }, EVENT_GALLERY_CONTRACT);
   const {
     article,
     actions,

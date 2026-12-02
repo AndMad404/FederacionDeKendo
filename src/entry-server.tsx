@@ -9,6 +9,8 @@ import { NotFoundSection } from "./app/components/NotFoundSection";
 import { EventPage } from "./app/components/EventPage";
 import { PastEventsSection } from "./app/components/PastEventsSection";
 
+export { EVENT_GALLERY_CONTRACT } from "./app/utils/eventGalleryContract";
+export { getEventGalleryLayout } from "./app/utils/eventGalleryLayout";
 export {
   getEventAddressCountry,
   getRouteHeadDescriptors,

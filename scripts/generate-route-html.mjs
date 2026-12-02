@@ -1,8 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
 import {
   CALENDAR_EVENTS,
+  EVENT_GALLERY_CONTRACT,
+  getEventGalleryLayout,
   getEventRedirects,
   getRouteHeadDescriptors,
   getRouteManifest,
@@ -24,6 +27,16 @@ const DIST_DIR = path.join(ROOT, "dist");
 const baseHtml = await readFile(path.join(DIST_DIR, "index.html"), "utf8");
 const renderHomeStyles = await createHomeStyleRenderer(baseHtml, DIST_DIR);
 const prerenderedAt = new Date().toISOString();
+const eventLayoutScript = `(${getEventGalleryLayout.toString()})(${JSON.stringify(EVENT_GALLERY_CONTRACT)})?.measure();\n`;
+const eventLayoutHash = createHash("sha256")
+  .update(eventLayoutScript)
+  .digest("hex")
+  .slice(0, 12);
+const eventLayoutSrc = `/assets/event-gallery-layout-${eventLayoutHash}.js`;
+await writeFile(
+  path.join(DIST_DIR, eventLayoutSrc.slice(1)),
+  eventLayoutScript,
+);
 
 function escapeAttribute(value) {
   return String(value)
@@ -111,9 +124,20 @@ function renderRouteHtml(route) {
   );
 
   const bodyHtml = render(route.path, prerenderedAt);
+  const hasThumbnails =
+    route.component === "event" &&
+    bodyHtml.includes(` ${EVENT_GALLERY_CONTRACT.thumbnails}=`);
+  if (hasThumbnails) {
+    html = html.replace(
+      "</head>",
+      `    <link rel="preload" as="script" href="${eventLayoutSrc}" />\n  </head>`,
+    );
+  }
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root">${bodyHtml}</div>`,
+    () =>
+      `<div id="root">${bodyHtml}</div>` +
+      (hasThumbnails ? `\n    <script src="${eventLayoutSrc}"></script>` : ""),
   );
 
   html = html.replace(

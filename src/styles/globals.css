@@ -14,6 +14,15 @@
 @custom-variant touch (@media (any-pointer: coarse));
 @custom-variant desktop-fine (@media (min-width: 1024px) and (pointer: fine) and (not (any-pointer: coarse)));
 
+@media (scripting: enabled) {
+  @variant event-columns {
+    [data-event-gallery-layout]:not([data-thumbnails-placement])
+      [data-event-thumbnails] {
+      visibility: hidden;
+    }
+  }
+}
+
 @font-face {
   font-family: "Zen Kaku Gothic New";
   font-style: normal;

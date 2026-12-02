@@ -129,6 +129,7 @@ export function HistoricalEventGallery({
 
   return (
     <section
+      data-event-gallery
       aria-label={`${flyerOnly ? labels.officialImage : labels.eventPhotos} ${eventTitle}`}
       className={`-mx-3 grid min-w-0 w-[calc(100%_+_1.5rem)] content-start gap-2.5 sm:mx-0 sm:w-full event-columns:[&_[role=group]]:h-(--event-thumbnail-height) ${!flyerOnly && images.length === 1 ? "event-columns:self-stretch" : ""} ${images.length > 6 ? "sm:[&_[role=group]]:justify-start" : ""}`}
     >

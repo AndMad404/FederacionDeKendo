@@ -1,5 +1,5 @@
 import { CalendarDays, CalendarPlus, Clock, MapPin } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
 import { useLanguage } from "../config/i18n";
 import { getLocalizedEvent } from "../utils/localizedEvents";
@@ -32,8 +32,11 @@ import { useHydratedNow } from "../hooks/useHydratedNow";
 import { EventSummary } from "./EventSummary";
 import { EVENT_GALLERIES } from "../data/eventGalleries";
 import { getEventThumbnail } from "../utils/eventThumbnail";
+import { EVENT_GALLERY_CONTRACT } from "../utils/eventGalleryContract";
+import { getEventGalleryLayout } from "../utils/eventGalleryLayout";
 
-const MIN_SIDE_THUMBNAIL_HEIGHT = 96;
+const useBrowserLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const eventNavigationLinkClass = `control-navigation inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-2 font-bold hover:border-site-action hover:bg-site-action hover:text-site-on-dark hover:[&_svg]:text-site-on-dark aria-[current=page]:hover:bg-site-surface aria-[current=page]:hover:text-site-action aria-[current=page]:hover:[&_svg]:text-site-action ${textButtonInteractionClass}`;
 
@@ -45,73 +48,11 @@ export function EventPage() {
   const now = useHydratedNow();
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     const content = contentRef.current;
-    const contentWrapper = content?.parentElement;
-    const article = content?.querySelector("article");
-    const actions = article?.querySelector("aside");
-    const gallery = content?.querySelector("figure")?.parentElement;
-    const thumbnails = gallery?.querySelector("[data-event-thumbnails]");
-    const footer = document.querySelector("footer");
-    if (
-      !content ||
-      !contentWrapper ||
-      !article ||
-      !actions ||
-      !gallery ||
-      !footer
-    )
-      return;
-
-    // Keep short text compact while the gallery fills available space or grows with content.
-    const measure = () => {
-      const bottomPadding = parseFloat(
-        getComputedStyle(contentWrapper).paddingBottom,
-      );
-      const galleryRowGap = parseFloat(getComputedStyle(gallery).rowGap);
-      const contentTop = content.getBoundingClientRect().top + window.scrollY;
-      const availableHeight =
-        window.innerHeight -
-        footer.getBoundingClientRect().height -
-        contentTop -
-        bottomPadding;
-      const articleBox = article.getBoundingClientRect();
-      const actionsBox = actions.getBoundingClientRect();
-      const galleryHeight = Math.max(articleBox.height, availableHeight);
-      const hasTwoColumns =
-        getComputedStyle(content).gridTemplateColumns.split(" ").length > 1;
-      const thumbnailTop = articleBox.height + galleryRowGap;
-      const sideSpace = availableHeight - thumbnailTop;
-      const thumbnailsOnSide =
-        Boolean(thumbnails) &&
-        hasTwoColumns &&
-        sideSpace >= MIN_SIDE_THUMBNAIL_HEIGHT;
-      const thumbnailHeight = thumbnailsOnSide
-        ? Math.min(
-            sideSpace,
-            Math.max(MIN_SIDE_THUMBNAIL_HEIGHT, actionsBox.height),
-          )
-        : actionsBox.height;
-      const heightBelowPhoto = thumbnailsOnSide
-        ? 0
-        : thumbnailHeight + galleryRowGap;
-
-      content.dataset.thumbnailsPlacement = thumbnailsOnSide ? "side" : "below";
-      content.style.setProperty("--event-thumbnail-top", `${thumbnailTop}px`);
-      content.style.setProperty(
-        "--event-thumbnail-width",
-        `${articleBox.width}px`,
-      );
-      content.style.setProperty(
-        "--event-thumbnail-height",
-        `${thumbnailHeight}px`,
-      );
-      content.style.setProperty("--event-poster-height", `${galleryHeight}px`);
-      content.style.setProperty(
-        "--event-featured-height",
-        `${Math.max(1, galleryHeight - heightBelowPhoto)}px`,
-      );
-    };
+    const layout = getEventGalleryLayout(EVENT_GALLERY_CONTRACT, content);
+    if (!layout) return;
+    const { measure, article, actions, footer } = layout;
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(article);
@@ -158,9 +99,12 @@ export function EventPage() {
       >
         <div
           ref={contentRef}
+          data-event-gallery-layout
+          suppressHydrationWarning
           className={`group/event-layout relative mx-auto grid w-full items-start gap-3 land-sm:gap-2 ${hasGallery ? "event-columns:grid-cols-2 event-columns:gap-8" : "max-w-5xl"}`}
         >
           <article
+            data-event-article
             className={`grid min-w-0 gap-3 px-5 py-3 md:px-5 md:py-3 land-sm:gap-2 land-sm:p-3 ${panelSurfaceClass}`}
           >
             <div className="flex min-w-0 flex-col gap-2.5 land-sm:gap-2">
@@ -259,7 +203,10 @@ export function EventPage() {
                 </div>
               </div>
 
-              <aside className="grid gap-3 rounded-xl bg-site-media p-4 land-sm:gap-2">
+              <aside
+                data-event-actions
+                className="grid gap-3 rounded-xl bg-site-media p-4 land-sm:gap-2"
+              >
                 {!isPast ? (
                   <p className="text-center text-sm leading-relaxed">
                     {isExternalEvent(event) ? (
