@@ -35,19 +35,11 @@ export function CalendarEventCard({
   const locationUrl = event.location
     ? getLocationMapUrl(event.location)
     : undefined;
-  const locationName = event.location
-    ? getEventLocationName(event.location)
-    : undefined;
+  const locationName = getEventLocationName(event);
   const locationDescriptionId = `${event.id}-calendar-location`;
   const thumbnail = getEventThumbnail(event.id);
   const eventPath = getEventPath(event, language);
-  const share = (
-    <ShareButton
-      path={eventPath}
-      title={event.title}
-      eventImageSrc={thumbnail?.image.src}
-    />
-  );
+  const share = <ShareButton path={eventPath} title={event.title} />;
 
   return (
     <li
@@ -120,7 +112,8 @@ export function CalendarEventCard({
             />
             {copy.calendar.viewLocation}
             <span id={locationDescriptionId} className="sr-only">
-              {copy.common.place}: {locationName}. {copy.common.opensMaps}
+              {locationName && `${copy.common.place}: ${locationName}. `}
+              {copy.common.opensMaps}
             </span>
           </a>
         ) : (

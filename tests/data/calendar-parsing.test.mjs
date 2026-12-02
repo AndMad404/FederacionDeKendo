@@ -129,7 +129,7 @@ test("omits an event and warns when title or date is missing", () => {
   );
 });
 
-test("accepts matching Drive album links with different query parameters", () => {
+test("reads an external organizer alongside matching Drive album links", () => {
   const [properties] = parseVEvents(
     [
       "BEGIN:VCALENDAR",
@@ -137,7 +137,8 @@ test("accepts matching Drive album links with different query parameters", () =>
       "UID:album@example.test",
       "DTSTART;VALUE=DATE:20260822",
       "SUMMARY:3er Torneo",
-      'DESCRIPTION:Resultados.\\n<a href="https://drive.google.com/drive/folders/same-folder?usp=drive_link" class="pastedDriveLink-0">Álbum</a>\\n---\\nALBUM_FOTOS: https://drive.google.com/drive/folders/same-folder',
+      "ORGANIZER:mailto:calendar@example.test",
+      'DESCRIPTION:Resultados. #EventoExterno\\n<a href="https://drive.google.com/drive/folders/same-folder?usp=drive_link" class="pastedDriveLink-0">Álbum</a>\\n---\\nALBUM_FOTOS: https://drive.google.com/drive/folders/same-folder\\nORGANIZADOR: Organización anfitriona',
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\n"),
@@ -149,7 +150,17 @@ test("accepts matching Drive album links with different query parameters", () =>
     getPrivateAlbumUrl(event),
     "https://drive.google.com/drive/folders/same-folder?usp=drive_link",
   );
-  assert.equal(event.summary, "Resultados.");
+  assert.equal(event.summary, "Resultados. #EventoExterno");
+  assert.equal(event.organizer, "Organización anfitriona");
+  assert.match(
+    serializeCalendarEvents([{ ...event, editorialState: "publicado" }]),
+    /organizer: "Organización anfitriona"/u,
+  );
+  properties.set("DESCRIPTION", {
+    ...properties.get("DESCRIPTION"),
+    value: "Resultados. #EventoExterno",
+  });
+  assert.equal(parseCalendarEvent(properties).organizer, undefined);
 });
 
 test("normalizes pasted HTML in public event descriptions", () => {
