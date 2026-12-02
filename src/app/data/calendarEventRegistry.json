@@ -185,7 +185,7 @@
     },
     {
       "sourceId": "d5e995f4e75da854e455e4a5",
-      "sourceUpdatedAt": "2026-10-19T16:01:08.000Z",
+      "sourceUpdatedAt": "2026-12-02T03:28:16.000Z",
       "slug": "4to-torneo",
       "title": "4to Torneo",
       "date": "2026-12-05",
@@ -193,7 +193,8 @@
       "startTime": "13:00",
       "endTime": "17:00",
       "archiveEligibleAt": "2026-12-07T06:00:00.000Z",
-      "summary": "Torneo de la Federación de Asociaciones de Kendo. FAK\nCategoría con Bogu, sin Bogu y por Equipos",
+      "location": "https://maps.app.goo.gl/5WgonKdGr2CRT2s36?g_st=aw",
+      "summary": "IV Torneo de la Federación de Asociaciones de Kendo. FAK\nCategoría con Bogu y por Equipos",
       "eventType": "torneo",
       "driveGallery": "linked",
       "editorialState": "publicado",
