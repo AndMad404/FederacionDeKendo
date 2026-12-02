@@ -100,9 +100,10 @@ test("retires untranslated English listings without redirect chains or English h
 test("redirects and browser selection use current canonical routes in both languages", async () => {
   const redirects = getEventRedirects();
   const destinations = new Map(redirects.map(({ from, to }) => [from, to]));
-  const generated = new Set(
-    (await readDist("_redirects")).split(/\r?\n/).filter(Boolean),
-  );
+  const generated = (await readDist("_redirects"))
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const firstWildcard = generated.findIndex((rule) => rule.includes("*"));
   const routes = getRouteManifest().filter(
     (route) => route.component === "event",
   );
@@ -112,9 +113,15 @@ test("redirects and browser selection use current canonical routes in both langu
     redirects.length,
     "redirect sources must be unique",
   );
+  assert.equal(generated.length, redirects.length);
   assert.deepEqual(
-    generated,
+    new Set(generated),
     new Set(redirects.map(({ from, to }) => `${from} ${to} 301`)),
+  );
+  assert.ok(firstWildcard > 0);
+  assert.ok(
+    generated.slice(firstWildcard).every((rule) => rule.includes("*")),
+    "Cloudflare Pages requires exact redirects before wildcard redirects to preserve the static rule limit",
   );
   for (const { from, to } of redirects) {
     assert.notEqual(from, to, `${from} must not redirect to itself`);

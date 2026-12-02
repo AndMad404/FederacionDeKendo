@@ -244,7 +244,12 @@ const robotsTxt = generateRobotsTxt(routes, getRouteSeoPayload);
 await writeFile(path.join(DIST_DIR, "robots.txt"), robotsTxt, "utf8");
 console.log("generated dist\\robots.txt");
 
-const redirects = getEventRedirects()
+const eventRedirects = getEventRedirects();
+// Cloudflare Pages counts rules after the first wildcard toward the dynamic limit.
+const redirects = [
+  ...eventRedirects.filter(({ from }) => !from.includes("*")),
+  ...eventRedirects.filter(({ from }) => from.includes("*")),
+]
   .map(({ from, to }) => `${from} ${to} 301`)
   .join("\n");
 await writeFile(
