@@ -15,6 +15,7 @@ interface ShareButtonProps {
   path: string;
   title: string;
   photoSrc?: string;
+  eventImageSrc?: string;
   buttonClassName?: string;
 }
 
@@ -54,17 +55,24 @@ export function ShareButton({
   path,
   title,
   photoSrc,
+  eventImageSrc,
   buttonClassName,
 }: ShareButtonProps) {
   const { copy } = useLanguage();
   const labels = copy.common;
   const label = photoSrc ? labels.sharePhoto : labels.shareEvent;
+  const imageSrc = photoSrc ?? eventImageSrc;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const url = absoluteUrl(path);
   const [status, setStatus] = useState("");
-  const [photo, setPhoto] = useState<{ file: File; downloadUrl: string }>();
+  const [preparedImage, setPreparedImage] = useState<{
+    src: string;
+    file: File;
+    downloadUrl: string;
+  }>();
   const [photoError, setPhotoError] = useState(false);
+  const photo = preparedImage?.src === imageSrc ? preparedImage : undefined;
   const shareablePhoto =
     photo &&
     typeof navigator.share === "function" &&
@@ -77,12 +85,12 @@ export function ShareButton({
   }, [open]);
 
   useEffect(() => {
-    if (!open || !photoSrc) return;
+    if (!open || !imageSrc) return;
     let active = true;
     let downloadUrl: string | undefined;
 
     // Prepare the file before the share action so the click can open the picker.
-    void preparePhoto(photoSrc)
+    void preparePhoto(imageSrc)
       .then((file) => {
         if (!active) return;
         if (!file) {
@@ -90,7 +98,7 @@ export function ShareButton({
           return;
         }
         downloadUrl = URL.createObjectURL(file);
-        setPhoto({ file, downloadUrl });
+        setPreparedImage({ src: imageSrc, file, downloadUrl });
       })
       .catch(() => {
         if (active) setPhotoError(true);
@@ -100,10 +108,10 @@ export function ShareButton({
       active = false;
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     };
-  }, [open, photoSrc]);
+  }, [open, imageSrc]);
 
   function openOptions() {
-    setPhoto(undefined);
+    setPreparedImage(undefined);
     setPhotoError(false);
     setStatus("");
     setOpen(true);
@@ -198,66 +206,54 @@ export function ShareButton({
                 >
                   WhatsApp
                 </a>
-                <details>
-                  <summary
-                    className={`min-h-11 cursor-pointer rounded-lg px-3 py-3 text-sm font-semibold hover:bg-site-media ${focusRingClass}`}
-                  >
-                    Instagram
-                  </summary>
-                  <div className="grid gap-1 px-3 pb-2">
-                    {photoSrc ? (
-                      <>
-                        {shareablePhoto ? (
-                          <button
-                            type="button"
-                            className={optionClass}
-                            onClick={() =>
-                              void share({ files: [shareablePhoto] })
-                            }
-                          >
-                            {labels.chooseInstagram}
-                          </button>
-                        ) : null}
-                        {photo ? (
-                          <a
-                            className={optionClass}
-                            href={photo.downloadUrl}
-                            download={photo.file.name}
-                          >
-                            {labels.downloadInstagramPhoto}
-                          </a>
-                        ) : (
-                          <p role="status" className="text-sm">
-                            {photoError
-                              ? labels.shareError
-                              : labels.preparingPhoto}
-                          </p>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm">
-                          {labels.instagramLinkInstructions}
-                        </p>
+                {imageSrc ? (
+                  <details>
+                    <summary
+                      className={`min-h-11 cursor-pointer rounded-lg px-3 py-3 text-sm font-semibold hover:bg-site-media ${focusRingClass}`}
+                    >
+                      Instagram
+                    </summary>
+                    <div className="grid gap-1 px-3 pb-2">
+                      <p className="text-sm">
+                        {labels.instagramPostInstructions}
+                      </p>
+                      {shareablePhoto ? (
                         <button
                           type="button"
                           className={optionClass}
-                          onClick={() => void copyLink()}
+                          onClick={() =>
+                            void share({ files: [shareablePhoto] })
+                          }
                         >
-                          {labels.copyLink}
+                          {labels.chooseInstagram}
                         </button>
-                      </>
-                    )}
-                    <a
-                      className={optionClass}
-                      href="https://www.instagram.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {labels.openInstagram}
-                    </a>
-                  </div>
-                </details>
+                      ) : null}
+                      {photo ? (
+                        <a
+                          className={optionClass}
+                          href={photo.downloadUrl}
+                          download={photo.file.name}
+                        >
+                          {labels.downloadInstagramPhoto}
+                        </a>
+                      ) : (
+                        <p role="status" className="text-sm">
+                          {photoError
+                            ? labels.shareError
+                            : labels.preparingPhoto}
+                        </p>
+                      )}
+                      <a
+                        className={optionClass}
+                        href="https://www.instagram.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {labels.openInstagram}
+                      </a>
+                    </div>
+                  </details>
+                ) : null}
                 {typeof navigator.share === "function" ? (
                   <button
                     type="button"
@@ -274,15 +270,6 @@ export function ShareButton({
                 >
                   {labels.copyLink}
                 </button>
-                {shareablePhoto ? (
-                  <button
-                    type="button"
-                    className={optionClass}
-                    onClick={() => void share({ files: [shareablePhoto] })}
-                  >
-                    {labels.shareFile}
-                  </button>
-                ) : null}
                 {photoSrc ? (
                   <a className={optionClass} href={photoSrc} download>
                     {labels.downloadPhoto}

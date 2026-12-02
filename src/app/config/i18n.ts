@@ -171,13 +171,12 @@ export const COPY = {
       sharePhoto: "Compartir foto",
       shareOnDevice: "Compartir enlace",
       copyLink: "Copiar enlace",
-      shareFile: "Compartir archivo",
       downloadPhoto: "Descargar foto",
       chooseInstagram: "Elegir Instagram en el dispositivo",
       downloadInstagramPhoto: "Descargar JPG para Instagram",
       preparingPhoto: "Preparando la foto…",
-      instagramLinkInstructions:
-        "Copia el enlace y pégalo en un mensaje de Instagram.",
+      instagramPostInstructions:
+        "Elige Instagram y selecciona Publicación. También puedes descargar la imagen y subirla desde Instagram.",
       openInstagram: "Abrir Instagram",
       shareError: "No se pudo completar la acción.",
       closeShare: "Cerrar opciones para compartir",
@@ -343,13 +342,12 @@ export const COPY = {
       sharePhoto: "Share photo",
       shareOnDevice: "Share link",
       copyLink: "Copy link",
-      shareFile: "Share file",
       downloadPhoto: "Download photo",
       chooseInstagram: "Choose Instagram on your device",
       downloadInstagramPhoto: "Download JPG for Instagram",
       preparingPhoto: "Preparing the photo…",
-      instagramLinkInstructions:
-        "Copy the link and paste it into an Instagram message.",
+      instagramPostInstructions:
+        "Choose Instagram and select Post. You can also download the image and upload it from Instagram.",
       openInstagram: "Open Instagram",
       shareError: "The action could not be completed.",
       closeShare: "Close sharing options",

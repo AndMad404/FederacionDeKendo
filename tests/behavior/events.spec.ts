@@ -132,9 +132,13 @@ test("shares the canonical page and displays the complete description", async ({
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", {
+      value: ({ files }: ShareData) => files?.[0]?.type === "image/jpeg",
+    });
     Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: undefined,
+      value: async ({ files }: ShareData) => {
+        document.body.dataset.sharedFile = files?.[0]?.name;
+      },
     });
   });
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -151,7 +155,20 @@ test("shares the canonical page and displays the complete description", async ({
   await expect(
     instagram.getByRole("link", { name: "Abrir Instagram" }),
   ).toHaveAttribute("href", "https://www.instagram.com/");
-  await instagram.getByRole("button", { name: "Copiar enlace" }).click();
+  const download = instagram.getByRole("link", {
+    name: "Descargar JPG para Instagram",
+  });
+  await expect(download).toBeVisible();
+  await instagram
+    .getByRole("button", { name: "Elegir Instagram en el dispositivo" })
+    .click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-shared-file",
+    (await download.getAttribute("download"))!,
+  );
+  const copyLink = share.getByRole("button", { name: "Copiar enlace" });
+  await expect(copyLink).toHaveCount(1);
+  await copyLink.click();
   await expect(share.getByRole("status")).toHaveText("Enlace copiado");
   const copiedUrl = new URL(
     await page.evaluate(() => navigator.clipboard.readText()),
@@ -457,6 +474,10 @@ test("offers the event link on covers in Calendario and the archive", async ({
         .getAttribute("href"))!,
     );
     expect(new URL(facebook.searchParams.get("u")!).pathname).toBe(eventPath);
+    await options.getByText("Instagram", { exact: true }).click();
+    await expect(
+      options.getByRole("link", { name: "Descargar JPG para Instagram" }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(share).toBeFocused();
   }
