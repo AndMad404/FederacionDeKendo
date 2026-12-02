@@ -43,6 +43,7 @@ export interface CalendarEvent {
   startTime?: string;
   endTime?: string;
   location?: string;
+  locationName?: string;
   summary?: string;
   /** External announcement; independent of the visible description. */
   external?: boolean;

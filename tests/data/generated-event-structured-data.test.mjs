@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getExpectedEventZoneName } from "../helpers/generated-output-fixtures.mjs";
+import { parseGoogleMapsUrl } from "../../src/app/utils/googleMapsLocation.ts";
 
 import {
   CALENDAR_EVENTS,
@@ -30,7 +31,7 @@ function getExpectedStructuredEndDate(event) {
   return event.startTime ? undefined : event.date;
 }
 
-test("publishes Event JSON-LD only for federation events with a known physical location", () => {
+test("publishes Event JSON-LD only for federation events with a supplied address", () => {
   const eventRoutes = getRouteManifest().filter(
     (route) => route.component === "event",
   );
@@ -50,7 +51,11 @@ test("publishes Event JSON-LD only for federation events with a known physical l
       event.external === true ||
       /(?:^|\s)#EventoExterno\b/iu.test(event?.summary ?? "");
 
-    if (!event.location?.trim() || external) {
+    if (
+      !event.location?.trim() ||
+      parseGoogleMapsUrl(event.location) ||
+      external
+    ) {
       assert.equal(
         structuredEvent,
         undefined,

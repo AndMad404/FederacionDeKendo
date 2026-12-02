@@ -36,7 +36,11 @@ export function CalendarEventCard({
     ? getLocationMapUrl(event.location)
     : undefined;
   const locationName = event.location
-    ? getEventLocationName(event.location)
+    ? getEventLocationName(
+        event.location,
+        event.locationName,
+        copy.calendar.viewLocation,
+      )
     : undefined;
   const locationDescriptionId = `${event.id}-calendar-location`;
   const thumbnail = getEventThumbnail(event.id);

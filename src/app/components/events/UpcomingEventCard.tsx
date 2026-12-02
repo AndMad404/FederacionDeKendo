@@ -38,7 +38,11 @@ export function UpcomingEventCard({ event, index }: UpcomingEventCardProps) {
     ? getLocationMapUrl(event.location)
     : undefined;
   const locationName = event.location
-    ? getEventLocationName(event.location)
+    ? getEventLocationName(
+        event.location,
+        event.locationName,
+        copy.calendar.viewLocation,
+      )
     : undefined;
   const locationDescriptionId = `${event.id}-location-description`;
 

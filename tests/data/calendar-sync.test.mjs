@@ -23,6 +23,10 @@ import {
   MAX_DRIVE_IMAGE_BYTES,
 } from "../../scripts/calendar-drive.ts";
 import { formatCalendarNotificationEmail } from "../../scripts/write-calendar-notification-email.mjs";
+import {
+  getEventLocationName,
+  getLocationMapUrl,
+} from "../../src/app/utils/calendarEventPresentation.ts";
 
 const driveQuotaFixture = {
   userUnitsPerMinute: 325_000,
@@ -61,15 +65,45 @@ async function runSynchronization({
   return { ...result, outputPath, registryPath };
 }
 
-test("keeps sourceId in the registry and out of the public event URL", async (t) => {
+test("publishes event locations and keeps internal source identity private", async (t) => {
   const tempDirectory = await temporaryDirectory(t, "fak-calendar-");
-
-  const result = await runSynchronization({
-    tempDirectory,
-    name: "internal-identity",
-    events: [{ uid: "first@example.test", title: "Examen de kyu" }],
+  const sharedLink = "https://maps.app.goo.gl/example?g_st=aw";
+  const unknownLink = "https://maps.app.goo.gl/unresolved";
+  const venueLink = "https://www.google.com/maps/place/Colegio+Saint+Joseph/";
+  const address = "Colegio Saint Joseph, La Guaria, San José";
+  const fetch = t.mock.method(globalThis, "fetch", (url, options) => {
+    assert.equal(options.redirect, "manual");
+    return Response.redirect(
+      url.href === sharedLink
+        ? "https://www.google.com/maps/place/XW4W%2B2PQ+Colegio+Saint+Joseph,+San+Jos%C3%A9,+La+Guaria/"
+        : "https://maps.app.goo.gl.example.org/maps/place/Other",
+    );
   });
-  const [event] = result.registry.events;
+
+  const cases = [
+    ["Examen de kyu", sharedLink, "Colegio Saint Joseph"],
+    ["Seminario en la misma sede", sharedLink, "Colegio Saint Joseph"],
+    ["Torneo con ubicación pendiente", unknownLink, undefined],
+    ["Examen con enlace completo", venueLink, "Colegio Saint Joseph"],
+    ["Seminario con dirección", address, undefined],
+  ];
+  const sync = () =>
+    runSynchronization({
+      tempDirectory,
+      name: "internal-identity",
+      events: cases.map(([title, location], index) => ({
+        uid:
+          index === 0 ? "first@example.test" : `location-${index}@example.test`,
+        title,
+        location,
+      })),
+    });
+
+  const result = await sync();
+  const byTitle = new Map(
+    result.registry.events.map((event) => [event.title, event]),
+  );
+  const event = byTitle.get("Examen de kyu");
   const generatedOutput = await readFile(result.outputPath, "utf8");
 
   assert.equal(event.sourceId, "3f2eb91b31105691fbf84f65");
@@ -77,6 +111,39 @@ test("keeps sourceId in the registry and out of the public event URL", async (t)
   assert.equal(event.slug.includes(event.sourceId.slice(0, 8)), false);
   assert.equal(generatedOutput.includes(event.sourceId), false);
   assert.match(generatedOutput, /id: "examen-de-kyu"/);
+  assert.ok(
+    generatedOutput.includes(`location: ${JSON.stringify(sharedLink)}`),
+  );
+  assert.match(generatedOutput, /locationName: "Colegio Saint Joseph"/);
+
+  for (const [title, location, name] of cases) {
+    const published = byTitle.get(title);
+    assert.equal(published.location, location, title);
+    assert.equal(published.locationName, name, title);
+    const href = getLocationMapUrl(location);
+    if (location === address) {
+      assert.equal(new URL(href).searchParams.get("query"), address);
+    } else {
+      assert.equal(href, location, title);
+    }
+    assert.equal(
+      getEventLocationName(location, name, "Ver ubicación"),
+      location === unknownLink ? "Ver ubicación" : "Colegio Saint Joseph",
+      title,
+    );
+  }
+
+  assert.deepEqual(
+    fetch.mock.calls.map(({ arguments: [url] }) => url.href).sort(),
+    [sharedLink, unknownLink].sort(),
+  );
+  await sync();
+  assert.equal(
+    fetch.mock.callCount(),
+    3,
+    "the second sync retries only the unresolved URL",
+  );
+  assert.equal(fetch.mock.calls.at(-1).arguments[0].href, unknownLink);
 });
 
 test("publishes Calendar after a Drive timeout and recovers the folder across a title change", async (t) => {
