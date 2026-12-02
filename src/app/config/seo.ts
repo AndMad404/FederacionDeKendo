@@ -22,10 +22,6 @@ import {
 } from "../utils/eventRoutes";
 import { getLanguageFromPathname, type Language } from "./i18n";
 import {
-  getGoogleMapsPlaceName,
-  parseGoogleMapsUrl,
-} from "../utils/googleMapsLocation";
-import {
   getLocalizedEvent,
   hasDistinctEventTranslation,
 } from "../utils/localizedEvents";
@@ -356,11 +352,9 @@ function getFirstSentence(text?: string) {
   return ensureTerminalPunctuation(sentence);
 }
 
-function getShortVenue(location?: string, locationName?: string) {
+function getShortVenue(location?: string) {
   if (!location) return undefined;
 
-  const map = parseGoogleMapsUrl(location);
-  if (map) return locationName ?? getGoogleMapsPlaceName(map);
   return normalizeDescription(location.split(",", 1)[0]);
 }
 
@@ -406,7 +400,7 @@ export function buildEventMetaDescription({
     ? "View the official event details."
     : "Consulta los detalles oficiales del evento.";
   const time = normalizeDescription(event.startTime ?? "") || undefined;
-  const venue = getShortVenue(event.location, event.locationName);
+  const venue = getShortVenue(event.location);
 
   const buildBase = (includeTime: boolean, includeVenue: boolean) => {
     const optionalDetails = [
@@ -795,13 +789,9 @@ function getRouteStructuredData(meta: RouteMeta): StructuredData | null {
     const event = CALENDAR_EVENTS.find(
       (candidate) => candidate.id === meta.eventId,
     );
-    // Publish Event data only for non-external events with a postal address.
+    // Publish Event data only for non-external events with a known location.
     // Organizer, performer and offer require explicit per-event evidence.
-    if (
-      event?.location?.trim() &&
-      !parseGoogleMapsUrl(event.location) &&
-      !isExternalEvent(event)
-    ) {
+    if (event?.location?.trim() && !isExternalEvent(event)) {
       const localizedEvent = getLocalizedEvent(event, meta.language);
       if (!localizedEvent) return null;
       const startDate = event.startTime
