@@ -113,6 +113,7 @@ test("redirects and browser selection use current canonical routes in both langu
     redirects.length,
     "redirect sources must be unique",
   );
+  assert.equal(generated.length, redirects.length);
   assert.deepEqual(
     new Set(generated),
     new Set(redirects.map(({ from, to }) => `${from} ${to} 301`)),
