@@ -95,7 +95,7 @@ const FLOW_CASES = [
   {
     name: "before-page-fit",
     viewport: { width: 1280, height: 767 },
-    routes: ["calendar"],
+    routes: ["home", "calendar"],
   },
 ] as const;
 
@@ -133,7 +133,7 @@ const REACHABILITY_CASES = [
   {
     name: "page-fit-entry",
     viewport: { width: 1280, height: 768 },
-    routes: ["calendar", "affiliates"],
+    routes: ["home", "calendar", "affiliates"],
   },
 ] as const;
 

@@ -38,6 +38,15 @@ for (const route of ["/", "/en/"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.setFixedTime(FIXED_TEST_TIME);
     await page.goto(route);
+    const hero = page.locator("main header").filter({
+      has: page.getByRole("heading", { level: 1 }),
+    });
+    const copy = hero.locator("h1, p");
+    await expect(copy).toHaveCount(3);
+    for (const line of await copy.all()) {
+      await expect(line).toHaveCSS("paint-order", /^stroke\b/);
+      await expect(line).not.toHaveCSS("-webkit-text-stroke-width", "0px");
+    }
     await page.locator('button[aria-controls="mobile-menu"]').click();
     await expect(page.locator("#mobile-menu")).toBeVisible();
     await expectNoAutomatedViolations(page);

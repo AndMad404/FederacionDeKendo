@@ -151,6 +151,11 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+@utility text-outline-on-photo {
+  -webkit-text-stroke: --spacing(0.5) var(--site-color-navy);
+  paint-order: stroke fill;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

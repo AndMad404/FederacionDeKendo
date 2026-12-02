@@ -42,23 +42,23 @@ function HeroBanner() {
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center px-3 text-center md:max-xl:items-stretch page-fit:items-stretch land-sm:max-md:text-left">
-        <div className="mx-auto flex min-h-[28rem] w-full max-w-3xl flex-col justify-between text-site-on-dark md:min-h-0 md:justify-around md:max-xl:gap-3 md:max-xl:py-5 page-fit:justify-evenly page-fit:gap-3 land-sm:max-md:mx-0 land-sm:max-md:block land-sm:max-md:min-h-0">
+        <div className="mx-auto flex min-h-[28rem] w-full max-w-3xl flex-col justify-between text-site-on-dark md:min-h-0 md:justify-around md:max-xl:gap-3 md:max-xl:py-5 page-fit:justify-evenly page-fit:gap-3 page-fit:[--hero-viewport-offset:calc(15dvh_-_7.125rem)] land-sm:max-md:mx-0 land-sm:max-md:block land-sm:max-md:min-h-0">
           <PageTitle
             id="home-title"
             tone="media"
             density="flush"
             decoration="none"
             casing="normal"
-            className="mx-auto max-w-xl text-3xl text-balance sm:text-4xl md:max-w-none md:-translate-y-3 page-fit:translate-y-0 land-sm:max-md:mx-0 land-sm:max-md:text-left"
+            className="text-outline-on-photo mx-auto max-w-xl text-3xl text-balance sm:text-4xl md:max-w-none md:-translate-y-3 xl:translate-y-0 tablet-fit:-translate-y-7 page-fit:-translate-y-[clamp(--spacing(2),var(--hero-viewport-offset),--spacing(12))] land-sm:max-md:mx-0 land-sm:max-md:text-left"
             allowWrap
           >
             {copy.home.title}
           </PageTitle>
-          <div className="relative mx-auto grid w-full max-w-xl gap-3 text-center [&>p]:text-xl [&>p]:font-normal [&>p]:leading-snug page-fit:translate-y-[clamp(0.5rem,calc(22dvh_-_10rem),5rem)] page-fit:[@media(width<2160px)_and_(1024px<=height<=1152px)]:-top-12 [@media(width>=2160px)_and_(height>=1000px)]:-top-16 land-sm:max-md:mx-0 land-sm:max-md:mt-5">
+          <div className="text-outline-on-photo relative mx-auto grid w-full max-w-xl gap-3 text-center [&>p]:text-xl [&>p]:font-normal [&>p]:leading-snug page-fit:translate-y-[clamp(0.5rem,calc(22dvh_-_10rem),5rem)] page-fit:[@media(width<2160px)_and_(1024px<=height<=1152px)]:-top-12 [@media(width>=2160px)_and_(height>=1000px)]:-top-16 land-sm:max-md:mx-0 land-sm:max-md:mt-5">
             <p>{copy.home.lead}</p>
             <p>{copy.home.description}</p>
           </div>
-          <div className="mx-auto grid w-full max-w-64 gap-2 sm:flex sm:max-w-none sm:flex-nowrap sm:justify-center sm:gap-3 page-fit:translate-y-[clamp(0px,calc(15dvh_-_7.125rem),3rem)] land-sm:max-md:mt-5 land-sm:max-md:justify-start">
+          <div className="mx-auto grid w-full max-w-64 gap-2 sm:flex sm:max-w-none sm:flex-nowrap sm:justify-center sm:gap-3 page-fit:translate-y-[clamp(0px,var(--hero-viewport-offset),3rem)] land-sm:max-md:mt-5 land-sm:max-md:justify-start">
             <Link
               to={copy.nav.links[3].path}
               className={heroSecondaryActionClass}
