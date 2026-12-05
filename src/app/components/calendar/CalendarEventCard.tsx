@@ -41,13 +41,7 @@ export function CalendarEventCard({
   const locationDescriptionId = `${event.id}-calendar-location`;
   const thumbnail = getEventThumbnail(event.id);
   const eventPath = getEventPath(event, language);
-  const share = (
-    <ShareButton
-      path={eventPath}
-      title={event.title}
-      eventImageSrc={thumbnail?.image.src}
-    />
-  );
+  const share = <ShareButton path={eventPath} title={event.title} />;
 
   return (
     <li

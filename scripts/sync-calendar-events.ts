@@ -52,7 +52,10 @@ import {
   DriveQuotaError,
   getEventFolderDetails,
 } from "./calendar-drive.ts";
-import { isPastEvent } from "../src/app/utils/calendarEvents.ts";
+import {
+  isExternalEvent,
+  isPastEvent,
+} from "../src/app/utils/calendarEvents.ts";
 import eventTranslations from "../src/app/data/eventTranslations.json" with { type: "json" };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -409,7 +412,10 @@ function parseTechnicalDescription(
     : lines.slice(separatorIndex + 1)) {
     if (!line.trim()) continue;
     const match = /^([A-Z_]+)\s*:\s*(.+)$/.exec(line.trim());
-    if (!match || !["TIPO_EVENTO", "ALBUM_FOTOS"].includes(match[1])) {
+    if (
+      !match ||
+      !["TIPO_EVENTO", "ALBUM_FOTOS", "ORGANIZADOR"].includes(match[1])
+    ) {
       throw new Error(
         `Invalid technical metadata for ${title}: ${line.trim()}`,
       );
@@ -458,6 +464,7 @@ function parseTechnicalDescription(
   return {
     publicDescription: publicDescription || undefined,
     albumUrl,
+    organizer: normalizePublicDescription(metadata.get("ORGANIZADOR") ?? ""),
   };
 }
 
@@ -575,7 +582,9 @@ export function parseCalendarEvent(
     location: properties.get("LOCATION")?.value,
     summary: description.publicDescription,
     eventType: inferEventType(title),
-    organizer: getOrganizer(properties.get("ORGANIZER")),
+    organizer: isExternalEvent({ summary: description.publicDescription })
+      ? description.organizer
+      : getOrganizer(properties.get("ORGANIZER")),
     infoUrl: properties.get("URL")?.value,
   };
   Object.assign(

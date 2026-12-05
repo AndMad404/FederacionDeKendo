@@ -31,7 +31,6 @@ import { HistoricalEventGallery } from "./HistoricalEventGallery";
 import { useHydratedNow } from "../hooks/useHydratedNow";
 import { EventSummary } from "./EventSummary";
 import { EVENT_GALLERIES } from "../data/eventGalleries";
-import { getEventThumbnail } from "../utils/eventThumbnail";
 import { EVENT_GALLERY_CONTRACT } from "../utils/eventGalleryContract";
 import { getEventGalleryLayout } from "../utils/eventGalleryLayout";
 
@@ -250,7 +249,6 @@ export function EventPage() {
                     <ShareButton
                       path={canonicalPath}
                       title={eventTitle}
-                      eventImageSrc={getEventThumbnail(event.id)?.image.src}
                       buttonClassName={`${eventNavigationLinkClass} cursor-pointer border-site-action bg-site-surface text-site-action ${focusRingClass}`}
                     />
                   ) : null}
