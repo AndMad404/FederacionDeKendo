@@ -20,10 +20,13 @@ export function getLanguageFromPathname(pathname: string): Language {
     : "es";
 }
 
+export const PRIVACY_PATHS = { es: "/privacidad/", en: "/en/privacy/" };
+
 const STATIC_ROUTE_PAIRS = [
   ["/", "/en/"],
   ["/galeria/", "/en/gallery/"],
   ["/afiliados/", "/en/affiliates/"],
+  [PRIVACY_PATHS.es, PRIVACY_PATHS.en],
 ] as const;
 
 function normalizePathname(pathname: string) {

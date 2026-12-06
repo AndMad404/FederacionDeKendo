@@ -8,6 +8,7 @@ import { HeroSection } from "./app/components/HeroSection";
 import { NotFoundSection } from "./app/components/NotFoundSection";
 import { EventPage } from "./app/components/EventPage";
 import { PastEventsSection } from "./app/components/PastEventsSection";
+import { PrivacySection } from "./app/components/PrivacySection";
 
 export { EVENT_GALLERY_CONTRACT } from "./app/utils/eventGalleryContract";
 export { getEventGalleryLayout } from "./app/utils/eventGalleryLayout";
@@ -35,6 +36,7 @@ const SERVER_ROUTE_COMPONENTS: RouteComponentRegistry = {
     calendar: CalendarSection,
     gallery: GallerySection,
     affiliates: AfiliadosSection,
+    privacy: PrivacySection,
     event: EventPage,
     pastEvents: PastEventsSection,
     notFound: NotFoundSection,

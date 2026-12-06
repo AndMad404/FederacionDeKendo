@@ -164,6 +164,7 @@ function assertSeoData(value: unknown): asserts value is SeoData {
     "calendar",
     "gallery",
     "affiliates",
+    "privacy",
     "event",
     "pastEvents",
     "notFound",

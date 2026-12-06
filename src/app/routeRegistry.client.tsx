@@ -33,6 +33,11 @@ export const CLIENT_ROUTE_COMPONENTS: RouteComponentRegistry = {
         default: module.PastEventsSection,
       })),
     ),
+    privacy: lazy(() =>
+      import("./components/PrivacySection").then((module) => ({
+        default: module.PrivacySection,
+      })),
+    ),
     notFound: lazy(() =>
       import("./components/NotFoundSection").then((module) => ({
         default: module.NotFoundSection,

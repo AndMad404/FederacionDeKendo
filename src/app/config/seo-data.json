@@ -107,6 +107,38 @@
       "schemaType": "CollectionPage",
       "indexable": true
     },
+    "/privacidad/": {
+      "path": "/privacidad/",
+      "language": "es",
+      "locale": "es_CR",
+      "alternatePath": "/en/privacy/",
+      "component": "privacy",
+      "title": "Política de privacidad | Federación de Kendo",
+      "description": "Cómo la Federación de Asociaciones de Kendo utiliza los datos de Google para publicar eventos y galerías, y cómo solicitar una corrección o eliminación.",
+      "image": "/images/logo/fakcr-logo.png",
+      "imageAlt": "Logo de la Federación de Asociaciones de Kendo",
+      "imageWidth": 1245,
+      "imageHeight": 1245,
+      "imageType": "image/png",
+      "schemaType": "WebPage",
+      "indexable": true
+    },
+    "/en/privacy/": {
+      "path": "/en/privacy/",
+      "language": "en",
+      "locale": "en_US",
+      "alternatePath": "/privacidad/",
+      "component": "privacy",
+      "title": "Privacy Policy | Kendo Federation",
+      "description": "How the Federation of Kendo Associations uses Google data to publish events and galleries, and how to request a correction or removal.",
+      "image": "/images/logo/fakcr-logo.png",
+      "imageAlt": "Federation of Kendo Associations logo",
+      "imageWidth": 1245,
+      "imageHeight": 1245,
+      "imageType": "image/png",
+      "schemaType": "WebPage",
+      "indexable": true
+    },
     "/en/": {
       "path": "/en/",
       "language": "en",

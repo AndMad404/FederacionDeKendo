@@ -3,6 +3,7 @@ export type RouteComponent =
   | "calendar"
   | "gallery"
   | "affiliates"
+  | "privacy"
   | "event"
   | "pastEvents"
   | "notFound";
