@@ -79,15 +79,10 @@ const policy: Record<
         title: "Sus derechos",
         paragraphs: [
           "De acuerdo con la Ley 8968, usted puede solicitar acceso, rectificación o supresión de sus datos personales, incluida una foto en la que aparezca. Si la solicitud se refiere a una publicación, indique el evento y el enlace, si los conoce. La Federación resuelve estas solicitudes gratuitamente en un plazo de cinco días hábiles, conforme a la ley y su reglamento.",
+          "Si usted dio su consentimiento para el tratamiento de sus datos personales, puede revocarlo en cualquier momento y sin costo escribiendo a la Secretaría de la Federación.",
           "Si considera que sus derechos no fueron atendidos, puede presentar una denuncia ante la Agencia de Protección de Datos de los Habitantes (PRODHAB).",
         ],
         link: emailLink,
-      },
-      {
-        title: "Revocar el acceso a Google Drive",
-        paragraphs: [
-          "La cuenta que autorizó el acceso a Drive puede revocarlo desde la configuración de su cuenta de Google. Esto detiene el acceso futuro con esa autorización. La credencial guardada en GitHub se administra por separado. Para solicitar el retiro de contenido que ya se publicó, contacte a Secretaría.",
-        ],
       },
       {
         title: "Cambios",
@@ -155,15 +150,10 @@ const policy: Record<
         title: "Your rights",
         paragraphs: [
           "Under Costa Rican Law 8968, you may request access to, correction of or deletion of your personal data, including photos in which you appear. If your request concerns a publication, include the event and link if you know them. The Federation resolves these requests free of charge within five business days, in accordance with the law and its regulations.",
-          "If you believe your rights were not addressed, you may file a complaint with Costa Rica’s Data Protection Agency (PRODHAB).",
+          "If you consented to the processing of your personal data, you can withdraw that consent at any time and free of charge by emailing the Federation's Secretariat.",
+          "If you believe your rights were not addressed, you may file a complaint with Costa Rica's Data Protection Agency (PRODHAB).",
         ],
         link: emailLink,
-      },
-      {
-        title: "Revoking access to Google Drive",
-        paragraphs: [
-          "The account that authorized Drive access can revoke it in its Google Account settings. This stops future access under that authorization. The credential stored in GitHub is managed separately. To request removal of published material, contact the Secretariat.",
-        ],
       },
       {
         title: "Changes",
