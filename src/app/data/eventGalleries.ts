@@ -681,5 +681,59 @@ export const EVENT_GALLERIES: Record<string, EventGallery> = {
       }
     ],
     "driveOrdered": true
+  },
+  "4to-torneo": {
+    "fingerprint": "4bb59786f328f0790307998528984c32f53aa5a1f2d6b2670cea29319a6cc766",
+    "images": [
+      {
+        "order": 1,
+        "shareId": "8de34e9a1a72f8bb8d2c0979",
+        "alt": "Federaciones de Asociaciones de Kendo - 4to Torneo 2026-12-05",
+        "width": 1600,
+        "height": 1200,
+        "src": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-01-4bb59786f328-1600.webp",
+        "srcSet": {
+          "webp": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-01-4bb59786f328-480.webp 480w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-01-4bb59786f328-960.webp 960w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-01-4bb59786f328-1600.webp 1600w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      },
+      {
+        "order": 2,
+        "shareId": "5db30cd79549f787dc895028",
+        "alt": "Federaciones de Asociaciones de Kendo - 4to Torneo 2026-12-05",
+        "width": 1600,
+        "height": 1200,
+        "src": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-02-4bb59786f328-1600.webp",
+        "srcSet": {
+          "webp": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-02-4bb59786f328-480.webp 480w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-02-4bb59786f328-960.webp 960w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-02-4bb59786f328-1600.webp 1600w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      },
+      {
+        "order": 3,
+        "shareId": "5082dbf9b57ef17eb2d5216f",
+        "alt": "Federaciones de Asociaciones de Kendo - 4to Torneo 2026-12-05",
+        "width": 1600,
+        "height": 1200,
+        "src": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-03-4bb59786f328-1600.webp",
+        "srcSet": {
+          "webp": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-03-4bb59786f328-480.webp 480w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-03-4bb59786f328-960.webp 960w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-03-4bb59786f328-1600.webp 1600w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      },
+      {
+        "order": 4,
+        "shareId": "31d3df8ca719ca3b522ed79b",
+        "alt": "Federaciones de Asociaciones de Kendo - 4to Torneo 2026-12-05",
+        "width": 1200,
+        "height": 1600,
+        "src": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-04-4bb59786f328-1200.webp",
+        "srcSet": {
+          "webp": "/images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-04-4bb59786f328-480.webp 480w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-04-4bb59786f328-960.webp 960w, /images/events/4to-torneo/kendo-costa-rica-4to-torneo-2026-foto-04-4bb59786f328-1200.webp 1200w"
+        },
+        "sizes": "(max-width: 640px) 100vw, 960px"
+      }
+    ],
+    "driveOrdered": true
   }
 };

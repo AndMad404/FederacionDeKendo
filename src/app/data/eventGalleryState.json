@@ -25,6 +25,10 @@
       "fingerprint": "4df6daa7ad622a4a4f524edb173f0a195bcbb9b620cbedd160681cf69a1c687b",
       "flyerKey": "2e3b29713f68d221b745ba7f20055fa8a8e1a2d7570be441dc557280cc657a34",
       "hadDriveImages": true
+    },
+    "4to-torneo": {
+      "fingerprint": "4bb59786f328f0790307998528984c32f53aa5a1f2d6b2670cea29319a6cc766",
+      "hadDriveImages": true
     }
   },
   "checks": {
