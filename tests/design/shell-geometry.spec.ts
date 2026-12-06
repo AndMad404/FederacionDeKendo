@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { getRoutePresentation } from "../../src/app/config/routePresentation";
 import { getReachability } from "../helpers/content-reachability";
 import { preparePage } from "../helpers/prepare-page";
 import { expectCssPixels, getBox } from "../helpers/geometry-assertions";
@@ -39,10 +40,13 @@ test.describe("representative layouts preserve the desktop shell contract", () =
       }
       await preparePage(page, approvedPage.path);
       expect((await getReachability(page)).clippedContent).toEqual([]);
-      const allowsDocumentScroll =
+      const isExpandedCalendar =
         approvedPage.design === "calendar" &&
         (await page.locator('main [data-expanded-calendar="true"]').count()) ===
           1;
+      const allowsDocumentScroll =
+        isExpandedCalendar ||
+        getRoutePresentation(approvedPage.design).desktopMode === "flow";
 
       const geometry = await page.evaluate(() => {
         const root = document.documentElement;
@@ -123,7 +127,7 @@ test.describe("representative layouts preserve the desktop shell contract", () =
         SHELL_CONTRACT.mainPaddingInline,
         "main right padding",
       );
-      if (allowsDocumentScroll) {
+      if (isExpandedCalendar) {
         const lastAction = page
           .locator("main li:visible")
           .last()
@@ -132,6 +136,8 @@ test.describe("representative layouts preserve the desktop shell contract", () =
           });
         await lastAction.scrollIntoViewIfNeeded();
         await expect(lastAction).toBeInViewport({ ratio: 1 });
+      }
+      if (allowsDocumentScroll) {
         const footer = page.getByRole("contentinfo");
         await footer.scrollIntoViewIfNeeded();
         await expect(footer).toBeInViewport({ ratio: 1 });

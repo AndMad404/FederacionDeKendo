@@ -1,3 +1,5 @@
+import type { RouteComponent } from "../../src/app/config/routeTypes";
+
 export const APPROVED_VIEWPORTS = [
   { name: "mobile-360x800", width: 360, height: 800 },
   { name: "mobile-390x844", width: 390, height: 844 },
@@ -5,14 +7,7 @@ export const APPROVED_VIEWPORTS = [
   { name: "desktop-1366x768", width: 1366, height: 768 },
 ] as const;
 
-export type PageDesign =
-  | "home"
-  | "calendar"
-  | "gallery"
-  | "affiliates"
-  | "event"
-  | "pastEvents"
-  | "notFound";
+export type PageDesign = RouteComponent;
 
 export interface ApprovedPage {
   name: string;

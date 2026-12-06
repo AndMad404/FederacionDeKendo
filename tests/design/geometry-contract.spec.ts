@@ -45,7 +45,7 @@ for (const viewport of APPROVED_VIEWPORTS) {
           viewport.width + 1,
         );
 
-        if (approvedPage.design !== "notFound") {
+        if (!["notFound", "privacy"].includes(approvedPage.design)) {
           const surface =
             approvedPage.design === "home"
               ? page.locator("main > section > header")

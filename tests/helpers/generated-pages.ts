@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
+import { getRouteManifest } from "../../dist-ssr/entry-server.js";
 import type { ApprovedPage, PageDesign } from "../design/design-contract";
 
 export function getGeneratedEventPath(
@@ -34,22 +35,15 @@ export function getGeneratedEventPath(
   );
 }
 
-function getPageDesign(path: string): PageDesign {
-  if (path === "/" || path === "/en/") return "home";
-  if (path === "/eventos/" || path === "/en/events/") return "calendar";
-  if (path === "/galeria/" || path === "/en/gallery/") return "gallery";
-  if (path === "/afiliados/" || path === "/en/affiliates/") return "affiliates";
-  if (
-    path === "/eventos/pasados/" ||
-    path.startsWith("/eventos/pasados/pagina/") ||
-    path === "/en/events/past/" ||
-    path.startsWith("/en/events/past/page/")
-  )
-    return "pastEvents";
-  return "event";
-}
-
 export function generatedPages({ spanishOnly = false } = {}): ApprovedPage[] {
+  const designs = new Map<string, PageDesign>(
+    getRouteManifest({ includeEventPhotos: true }).map(
+      ({ path, component }: { path: string; component: PageDesign }) => [
+        path,
+        component,
+      ],
+    ),
+  );
   const directory = resolve(process.cwd(), "dist");
   const paths = readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name === "index.html")
@@ -60,11 +54,16 @@ export function generatedPages({ spanishOnly = false } = {}): ApprovedPage[] {
     .filter((path) => !spanishOnly || !path.startsWith("/en/"))
     .sort();
   return [
-    ...paths.map((path) => ({
-      name: path === "/" ? "home" : path.slice(1, -1).replaceAll("/", "-"),
-      path,
-      design: getPageDesign(path),
-    })),
+    ...paths.map((path) => {
+      const design = designs.get(path);
+      if (!design)
+        throw new Error(`Generated page missing from manifest: ${path}`);
+      return {
+        name: path === "/" ? "home" : path.slice(1, -1).replaceAll("/", "-"),
+        path,
+        design,
+      };
+    }),
     {
       name: "not-found",
       path: "/ruta-visual-inexistente/",
