@@ -21,6 +21,10 @@ const REPORTS = [
   "calendar-notifications.json",
   "calendar-historical-changes.json",
 ];
+const BUILDS = [
+  { source: "dist", archive: "build", entry: "index.html" },
+  { source: "dist-ssr", archive: "server-build", entry: "entry-server.js" },
+];
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 
@@ -137,14 +141,17 @@ export function createHandoff({
       verification.fingerprint !== captureWorkspaceFingerprint(root)
     )
       throw new Error("Handoff is not the verified source tree.");
-    if (!existsSync(path.join(root, "dist/index.html")))
-      throw new Error("Missing verified build.");
-    for (const file of filesIn(path.join(root, "dist")))
-      put(
-        directory,
-        `build/${file}`,
-        readFileSync(contained(path.join(root, "dist"), file)),
-      );
+    for (const { source, archive, entry } of BUILDS) {
+      const build = path.join(root, source);
+      if (!existsSync(contained(build, entry)))
+        throw new Error(`Missing verified build entry: ${source}/${entry}.`);
+      for (const file of filesIn(build))
+        put(
+          directory,
+          `${archive}/${file}`,
+          readFileSync(contained(build, file)),
+        );
+    }
   }
   const files = Object.fromEntries(
     filesIn(directory)
@@ -197,7 +204,7 @@ export function validateHandoff({
       !/^reports\/(calendar-notifications\.json|calendar-historical-changes\.json)$/.test(
         file,
       ) &&
-      !file.startsWith("build/")
+      !BUILDS.some(({ archive }) => file.startsWith(`${archive}/`))
     )
       throw new Error("Unexpected handoff path.");
     if (
@@ -205,13 +212,18 @@ export function validateHandoff({
     )
       throw new Error("Handoff checksum mismatch.");
   }
-  if (requireReady) {
+  if (requireReady && !manifest.ready)
+    throw new Error("Handoff is not ready for publication.");
+  if (manifest.ready) {
     if (
-      !manifest.ready ||
-      !actual.includes("build/index.html") ||
+      BUILDS.some(
+        ({ archive, entry }) => !actual.includes(`${archive}/${entry}`),
+      ) ||
       EVIDENCE.some((file) => !actual.includes(`evidence/${file}`))
     )
-      throw new Error("Handoff is not ready for publication.");
+      throw new Error(
+        "Verified handoff is missing required build or evidence files.",
+      );
     const verification = json(
       contained(directory, "evidence/verification.json"),
     );
@@ -290,9 +302,14 @@ export function restoreHandoff({
       destination = temporary;
       relative = file.slice(8);
     }
-    if (!publish && file.startsWith("build/")) {
-      destination = path.join(root, "dist");
-      relative = file.slice(6);
+    if (!publish) {
+      const build = BUILDS.find(({ archive }) =>
+        file.startsWith(`${archive}/`),
+      );
+      if (build) {
+        destination = path.join(root, build.source);
+        relative = file.slice(build.archive.length + 1);
+      }
     }
     if (destination)
       put(destination, relative, readFileSync(contained(directory, file)));

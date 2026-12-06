@@ -38,7 +38,7 @@ test("verified handoffs preserve source, binaries, build and notifications acros
   git("config", "user.email", "ci@example.test");
   git("config", "core.autocrlf", "false");
   for (const [file, contents] of Object.entries({
-    ".gitignore": "dist/\n",
+    ".gitignore": "dist/\ndist-ssr/\n",
     "manifest.json": "old\n",
     "obsolete.webp": Buffer.from([0, 1, 255]),
   }))
@@ -49,6 +49,12 @@ test("verified handoffs preserve source, binaries, build and notifications acros
   unlinkSync(path.join(root, "obsolete.webp"));
   put(path.join(root, "new.webp"), Buffer.from([0, 255, 128, 0]));
   put(path.join(root, "dist/index.html"), "verified HTML");
+  const serverFiles = {
+    "entry-server.js": "import './assets/chunk.js';",
+    "assets/chunk.js": "export const verified = true;",
+  };
+  for (const [file, contents] of Object.entries(serverFiles))
+    put(path.join(root, "dist-ssr", file), contents);
   const env = {
     GITHUB_SHA: git("rev-parse", "HEAD"),
     GITHUB_REPOSITORY: "owner/site",
@@ -114,7 +120,13 @@ test("verified handoffs preserve source, binaries, build and notifications acros
   git("reset", "--hard", "HEAD");
   unlinkSync(path.join(root, "new.webp"));
   unlinkSync(path.join(root, "dist/index.html"));
+  for (const file of Object.keys(serverFiles))
+    unlinkSync(path.join(root, "dist-ssr", file));
   unlinkSync(notifications);
+  restoreHandoff({ ...options, publish: true });
+  assert.equal(existsSync(path.join(root, "dist-ssr/entry-server.js")), false);
+  git("reset", "--hard", "HEAD");
+  unlinkSync(path.join(root, "new.webp"));
   restoreHandoff(options);
   assert.equal(captureWorkspaceFingerprint(root), verified);
   assert.equal(
@@ -122,6 +134,11 @@ test("verified handoffs preserve source, binaries, build and notifications acros
     "verified HTML",
   );
   assert.ok(existsSync(notifications));
+  for (const [file, contents] of Object.entries(serverFiles))
+    assert.equal(
+      readFileSync(path.join(root, "dist-ssr", file), "utf8"),
+      contents,
+    );
 });
 
 test("site verification owns checks previously delegated to local Git hooks", async () => {
