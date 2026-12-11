@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getExpectedEventZoneName } from "../helpers/generated-output-fixtures.mjs";
+import { isPastEvent } from "../../src/app/utils/calendarEvents.ts";
 import {
   parseGoogleMapsUrl,
   startsWithPlusCode,
@@ -114,13 +115,18 @@ test("publishes Event JSON-LD for events with a known location and organizer", (
       ],
       `${route.path}: Event image must match the visible calendar banner`,
     );
-    for (const field of ["performer", "offers"]) {
-      assert.equal(
-        Object.hasOwn(structuredEvent, field),
-        false,
-        `${route.path}: ${field} requires confirmed per-event data`,
-      );
-    }
+    assert.equal(
+      Object.hasOwn(structuredEvent, "performer"),
+      false,
+      `${route.path}: performer requires confirmed per-event data`,
+    );
+    assert.deepEqual(
+      structuredEvent.offers,
+      external || isPastEvent(event)
+        ? undefined
+        : { "@type": "Offer", price: 0, priceCurrency: "CRC" },
+      `${route.path}: free public admission applies to upcoming internal events`,
+    );
   }
 });
 

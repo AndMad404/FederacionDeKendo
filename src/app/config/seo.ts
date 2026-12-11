@@ -9,9 +9,9 @@ import {
   startsWithPlusCode,
 } from "../utils/googleMapsLocation";
 import {
-  getEventEndDate,
   getEventInclusiveEndDate,
   isExternalEvent,
+  isPastEvent,
 } from "../utils/calendarEvents";
 import { EVENT_INDEXING_ENABLED } from "./events";
 import {
@@ -794,12 +794,12 @@ function getRouteStructuredData(meta: RouteMeta): StructuredData | null {
       (candidate) => candidate.id === meta.eventId,
     );
     const externalOrganizer = event?.organizer?.trim();
-    const organizer =
-      event && isExternalEvent(event)
-        ? externalOrganizer && !externalOrganizer.includes("@")
-          ? { "@type": "Organization", name: externalOrganizer }
-          : undefined
-        : { "@id": organizationId };
+    const external = event ? isExternalEvent(event) : false;
+    const organizer = external
+      ? externalOrganizer && !externalOrganizer.includes("@")
+        ? { "@type": "Organization", name: externalOrganizer }
+        : undefined
+      : { "@id": organizationId };
     if (
       event?.location?.trim() &&
       !parseGoogleMapsUrl(event.location) &&
@@ -834,6 +834,7 @@ function getRouteStructuredData(meta: RouteMeta): StructuredData | null {
             ? undefined
             : event.date;
       const location = event.location.trim();
+      const past = isPastEvent(event);
       routeEntities.push({
         "@type": "Event",
         "@id": `${canonicalUrl}#event`,
@@ -842,10 +843,12 @@ function getRouteStructuredData(meta: RouteMeta): StructuredData | null {
         organizer,
         startDate,
         ...(endDate ? { endDate } : {}),
-        eventStatus:
-          getEventEndDate(event).getTime() <= Date.now()
-            ? "https://schema.org/EventCompleted"
-            : "https://schema.org/EventScheduled",
+        eventStatus: past
+          ? "https://schema.org/EventCompleted"
+          : "https://schema.org/EventScheduled",
+        ...(!external && !past
+          ? { offers: { "@type": "Offer", price: 0, priceCurrency: "CRC" } }
+          : {}),
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         location: {
           "@type": "Place",
